@@ -1,0 +1,1286 @@
+{
+  "version": "0.5-draft",
+  "basis": "Everyday Adventures v0.4.3 index.html; expanded proposed scripts, not integrated",
+  "locale": "nl-NL",
+  "translation_locale": "en",
+  "scenes": [
+    {
+      "id": "c1_01",
+      "title": "Una petición de mamá",
+      "character": "mama",
+      "location": "Casa / patio",
+      "objective": "Aceptar el encargo y conocer la lista.",
+      "entry": "chapter==1; step==0",
+      "completion": "Aceptar la lista; activar compras, sin modificar dinero.",
+      "vocabulary": "boodschappen doen=to do the grocery shopping; nodig hebben=to need; eerst=first; meenemen=to take along",
+      "prototype_step": 0,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Mama",
+          "nl": "Goedemorgen! Heb je lekker geslapen? Pikachu speelt al in de tuin. Wil je voor mij boodschappen doen?",
+          "en": "Good morning! Did you sleep well? Pikachu is already playing in the garden. Would you do the grocery shopping for me?",
+          "choices": [
+            {
+              "nl": "Ja, wat hebben we nodig?",
+              "en": "Yes, what do we need?",
+              "next": "list",
+              "kind": "natural"
+            },
+            {
+              "nl": "Ik ga liever naar het station.",
+              "en": "I would rather go to the station.",
+              "next": "train",
+              "kind": "playful"
+            },
+            {
+              "nl": "Mag ik nog even slapen?",
+              "en": "Can I sleep a little longer?",
+              "next": "bed",
+              "kind": "playful"
+            }
+          ]
+        },
+        {
+          "id": "train",
+          "speaker": "Mama",
+          "nl": "Het station? Heb je soms een trein te halen? We hebben thuis bijna niets meer te eten. Kun je eerst boodschappen doen?",
+          "en": "The station? Do you have a train to catch or something? We hardly have any food left at home. Can you do the shopping first?",
+          "choices": [
+            {
+              "nl": "Goed, eerst de boodschappen.",
+              "en": "All right, shopping first.",
+              "next": "list",
+              "kind": "natural"
+            },
+            {
+              "nl": "Wat moet ik dan kopen?",
+              "en": "What should I buy, then?",
+              "next": "list",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "bed",
+          "speaker": "Mama",
+          "nl": "Nog langer slapen? Je bent net wakker! Doe eerst de boodschappen. Daarna mag je uitrusten.",
+          "en": "Sleep even longer? You just woke up! Do the shopping first. Then you can rest.",
+          "choices": [
+            {
+              "nl": "Oké, geef me het lijstje maar.",
+              "en": "Okay, give me the list.",
+              "next": "list",
+              "kind": "natural"
+            },
+            {
+              "nl": "Is Pikachu ook moe?",
+              "en": "Is Pikachu tired too?",
+              "next": "pet",
+              "kind": "curious"
+            }
+          ]
+        },
+        {
+          "id": "pet",
+          "speaker": "Mama",
+          "nl": "Nee hoor, hij is al de hele ochtend buiten. Volgens mij heeft hij vooral honger.",
+          "en": "Not at all, he has been outside all morning. I think he is mostly hungry.",
+          "choices": [
+            {
+              "nl": "Dan ga ik snel naar de winkel.",
+              "en": "Then I will hurry to the shop.",
+              "next": "list",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "speaker": "Mama",
+          "nl": "Neem één pak melk, één bruinbrood en drie appels mee. Je hebt tien euro. Pikachu mag hier blijven spelen.",
+          "en": "Bring one carton of milk, one loaf of brown bread and three apples. You have ten euros. Pikachu can stay here and play.",
+          "choices": [
+            {
+              "nl": "Komt goed, mam!",
+              "en": "I’ll take care of it, Mom!",
+              "next": "bye",
+              "kind": "natural"
+            },
+            {
+              "nl": "Drie appels? Voor wie zijn die?",
+              "en": "Three apples? Who are they for?",
+              "next": "apples",
+              "kind": "curious"
+            }
+          ]
+        },
+        {
+          "id": "apples",
+          "speaker": "Mama",
+          "nl": "Eén is voor Pikachu. De andere twee zijn voor ons. Vergeet ze niet!",
+          "en": "One is for Pikachu. The other two are for us. Don’t forget them!",
+          "choices": [
+            {
+              "nl": "Begrepen!",
+              "en": "Got it!",
+              "next": "bye",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "bye",
+          "speaker": "Mama",
+          "nl": "Dank je wel. Tot straks!",
+          "en": "Thank you. See you later!",
+          "choices": [],
+          "end": "accept_shopping_list"
+        }
+      ]
+    },
+    {
+      "id": "c1_02",
+      "title": "Encontrar la leche",
+      "character": "employee",
+      "location": "Supermercado, lácteos",
+      "objective": "Pedir ayuda, elegir 1 leche (1,35 €).",
+      "entry": "step==1; shop; dairy",
+      "completion": "Añadir 1 milk a la cesta; avanzar solo tras la acción.",
+      "vocabulary": "het pak=carton; naast=next to; staan=to stand/be located; de melk=milk",
+      "prototype_step": 1,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Winkelmedewerker",
+          "nl": "Goedemorgen! Kan ik je ergens mee helpen?",
+          "en": "Good morning! Can I help you with anything?",
+          "choices": [
+            {
+              "nl": "Waar staat de melk?",
+              "en": "Where is the milk?",
+              "next": "milk",
+              "kind": "natural"
+            },
+            {
+              "nl": "Waar staat de yoghurt?",
+              "en": "Where is the yogurt?",
+              "next": "yogurt",
+              "kind": "curious"
+            },
+            {
+              "nl": "Nee, dank u. Ik kijk even rond.",
+              "en": "No, thank you. I will look around.",
+              "next": "look",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "yogurt",
+          "speaker": "Winkelmedewerker",
+          "nl": "De yoghurt staat hier, naast de melk. Zoek je misschien melk voor thuis?",
+          "en": "The yogurt is here, next to the milk. Are you perhaps looking for milk to take home?",
+          "choices": [
+            {
+              "nl": "Ja, één pak melk.",
+              "en": "Yes, one carton of milk.",
+              "next": "milk",
+              "kind": "natural"
+            },
+            {
+              "nl": "Ik kijk op mijn lijstje.",
+              "en": "I’ll check my list.",
+              "next": "look",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "milk",
+          "speaker": "Winkelmedewerker",
+          "nl": "De melk staat in het koelvak, naast de yoghurt. Eén pak kost één euro vijfendertig.",
+          "en": "The milk is in the refrigerated section, next to the yogurt. One carton costs one euro thirty-five.",
+          "choices": [],
+          "end": "open_product_selection"
+        },
+        {
+          "id": "look",
+          "speaker": "Winkelmedewerker",
+          "nl": "Prima! Als je iets niet kunt vinden, vraag het gerust.",
+          "en": "Great! If you cannot find something, feel free to ask.",
+          "choices": [],
+          "end": "open_product_selection"
+        }
+      ]
+    },
+    {
+      "id": "c1_03",
+      "title": "Elegir pan",
+      "character": "list",
+      "location": "Supermercado, panadería",
+      "objective": "Distinguir bruinbrood y witbrood; elegir 1 (2,20 €).",
+      "entry": "step==2; shop",
+      "completion": "Añadir 1 brown a cesta.",
+      "vocabulary": "het bruinbrood=brown bread; het witbrood=white bread; geen=no/not any; liever=rather",
+      "prototype_step": 2,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Boodschappenlijst",
+          "nl": "Eén bruinbrood. Geen witbrood, alsjeblieft.",
+          "en": "One loaf of brown bread. No white bread, please.",
+          "choices": [],
+          "end": "open_product_selection"
+        },
+        {
+          "id": "wrong_product",
+          "speaker": "Winkelmedewerker",
+          "nl": "Dat is witbrood. Op je lijstje staat bruinbrood. Kijk eens naar het donkere brood.",
+          "en": "That is white bread. Your list says brown bread. Have a look at the darker bread.",
+          "choices": [],
+          "end": "retry_product"
+        },
+        {
+          "id": "wrong_quantity",
+          "speaker": "Winkelmedewerker",
+          "nl": "Heb je meer dan één brood nodig? Op je lijstje staat er maar één.",
+          "en": "Do you need more than one loaf? Your list only says one.",
+          "choices": [],
+          "end": "retry_product"
+        }
+      ]
+    },
+    {
+      "id": "c1_04",
+      "title": "Comprar fruta",
+      "character": "list",
+      "location": "Supermercado, fruta",
+      "objective": "Elegir 3 manzanas (0,50 € cada una).",
+      "entry": "step==3; shop",
+      "completion": "Añadir 3 apple a cesta.",
+      "vocabulary": "de appel=apple; de banaan=banana; de peer=pear; liggen=to be located; drie=three",
+      "prototype_step": 3,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Boodschappenlijst",
+          "nl": "Drie appels. Ze liggen naast de bananen. Eén appel is voor Pikachu.",
+          "en": "Three apples. They are next to the bananas. One apple is for Pikachu.",
+          "choices": [],
+          "end": "open_product_selection"
+        },
+        {
+          "id": "wrong_product",
+          "speaker": "Winkelmedewerker",
+          "nl": "Dat is ander fruit. Zoek de appels, naast de bananen.",
+          "en": "That is a different kind of fruit. Look for the apples, next to the bananas.",
+          "choices": [],
+          "end": "retry_product"
+        },
+        {
+          "id": "wrong_quantity",
+          "speaker": "Winkelmedewerker",
+          "nl": "Tel ze nog eens. Hoeveel appels staan er op je lijstje?",
+          "en": "Count them again. How many apples are on your list?",
+          "choices": [],
+          "end": "retry_product"
+        }
+      ]
+    },
+    {
+      "id": "c1_05",
+      "title": "Pagar en caja",
+      "character": "cashier",
+      "location": "Supermercado, caja",
+      "objective": "Comprender precio y modo de pago; recoger compras.",
+      "entry": "step==4; cart == {milk:1,brown:1,apple:3}",
+      "completion": "Cobrar 505 céntimos exactamente una vez; mover cesta a mochila.",
+      "vocabulary": "samen=in total; betalen=to pay; pinnen=to pay by debit card; contant=cash; het bonnetje=receipt",
+      "prototype_step": 4,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Kassamedewerker",
+          "nl": "Hallo! Dat is samen vijf euro en vijf cent. Wil je pinnen of contant betalen?",
+          "en": "Hello! That is five euros and five cents in total. Would you like to pay by card or in cash?",
+          "choices": [
+            {
+              "nl": "Ik wil graag pinnen.",
+              "en": "I would like to pay by card.",
+              "next": "card",
+              "kind": "natural"
+            },
+            {
+              "nl": "Contant, graag.",
+              "en": "In cash, please.",
+              "next": "cash",
+              "kind": "natural"
+            },
+            {
+              "nl": "Kan ik met drie appels betalen?",
+              "en": "Can I pay with three apples?",
+              "next": "joke",
+              "kind": "playful"
+            }
+          ]
+        },
+        {
+          "id": "joke",
+          "speaker": "Kassamedewerker",
+          "nl": "Haha, die appels moet je juist afrekenen! Heb je een pinpas of contant geld?",
+          "en": "Haha, those apples are what you need to pay for! Do you have a debit card or cash?",
+          "choices": [
+            {
+              "nl": "Met mijn pinpas, graag.",
+              "en": "With my debit card, please.",
+              "next": "card",
+              "kind": "natural"
+            },
+            {
+              "nl": "Ik betaal contant.",
+              "en": "I will pay in cash.",
+              "next": "cash",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "card",
+          "speaker": "Kassamedewerker",
+          "nl": "Houd je pas tegen het apparaat. Gelukt! Wil je het bonnetje?",
+          "en": "Hold your card against the terminal. It worked! Would you like the receipt?",
+          "choices": [
+            {
+              "nl": "Ja, graag.",
+              "en": "Yes, please.",
+              "next": "receipt",
+              "kind": "natural"
+            },
+            {
+              "nl": "Nee, dank u.",
+              "en": "No, thank you.",
+              "next": "bye",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "cash",
+          "speaker": "Kassamedewerker",
+          "nl": "Van tien euro krijg je vier euro vijfennegentig terug. Wil je het bonnetje?",
+          "en": "Out of ten euros you get four euros and ninety-five cents back. Would you like the receipt?",
+          "choices": [
+            {
+              "nl": "Ja, graag.",
+              "en": "Yes, please.",
+              "next": "receipt",
+              "kind": "natural"
+            },
+            {
+              "nl": "Nee, dank u.",
+              "en": "No, thank you.",
+              "next": "bye",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "receipt",
+          "speaker": "Kassamedewerker",
+          "nl": "Hier is je bonnetje. Fijne dag!",
+          "en": "Here is your receipt. Have a nice day!",
+          "choices": [],
+          "end": "pay_and_exit_enabled"
+        },
+        {
+          "id": "bye",
+          "speaker": "Kassamedewerker",
+          "nl": "Geen probleem. Fijne dag!",
+          "en": "No problem. Have a nice day!",
+          "choices": [],
+          "end": "pay_and_exit_enabled"
+        }
+      ]
+    },
+    {
+      "id": "c1_06",
+      "title": "Una manzana para Pikachu",
+      "character": "pikachu",
+      "location": "Patio",
+      "objective": "Entender una necesidad y ofrecer 1 manzana.",
+      "entry": "step==5; paid; bag.apple>=1",
+      "completion": "Consumir 1 apple; fed=true; bond+2.",
+      "vocabulary": "honger hebben=to be hungry; geven=to give; het eten=food; spelen=to play",
+      "prototype_step": 5,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Narrador",
+          "nl": "Pikachu komt naar je toe. Hij kijkt naar je tas en ruikt de appels.",
+          "en": "Pikachu comes toward you. He looks at your bag and smells the apples.",
+          "choices": [
+            {
+              "nl": "Heb je honger, Pikachu?",
+              "en": "Are you hungry, Pikachu?",
+              "next": "hungry",
+              "kind": "natural"
+            },
+            {
+              "nl": "Wil je spelen?",
+              "en": "Do you want to play?",
+              "next": "play",
+              "kind": "curious"
+            }
+          ]
+        },
+        {
+          "id": "play",
+          "speaker": "Pikachu",
+          "nl": "Pika…",
+          "en": "Pika…",
+          "choices": [
+            {
+              "nl": "Eerst iets eten?",
+              "en": "Something to eat first?",
+              "next": "hungry",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "hungry",
+          "speaker": "Narrador",
+          "nl": "Pikachu knikt en wijst naar de appels. Geef hem iets te eten.",
+          "en": "Pikachu nods and points toward the apples. Give him something to eat.",
+          "choices": [],
+          "end": "open_feed_selection"
+        },
+        {
+          "id": "wrong_food",
+          "speaker": "Narrador",
+          "nl": "Pikachu snuffelt aan het brood, maar kijkt weer naar de appels.",
+          "en": "Pikachu sniffs the bread, but looks at the apples again.",
+          "choices": [],
+          "end": "retry_feed"
+        },
+        {
+          "id": "fed",
+          "speaker": "Pikachu",
+          "nl": "Pika-pika!",
+          "en": "Pika-pika!",
+          "choices": [],
+          "end": "finish_feed"
+        }
+      ]
+    },
+    {
+      "id": "c1_07",
+      "title": "El guardabosques y la bolsa",
+      "character": "ranger",
+      "location": "Bosque, cerca del lago",
+      "objective": "Aceptar petición y entender ubicación.",
+      "entry": "step==6; fed",
+      "completion": "Activar búsqueda; marcar pista en diario.",
+      "vocabulary": "kwijt zijn=to have lost; de tas=bag; ten oosten van=east of; de boom=tree",
+      "prototype_step": 6,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Boswachter",
+          "nl": "Hé! Heb je even tijd? Ik ben mijn tas kwijt. Ik had hem net nog bij de grote boom.",
+          "en": "Hey! Do you have a moment? I lost my bag. I had it just now by the big tree.",
+          "choices": [
+            {
+              "nl": "Ik kan hem wel zoeken.",
+              "en": "I can look for it.",
+              "next": "clue",
+              "kind": "natural"
+            },
+            {
+              "nl": "Wat zit er in de tas?",
+              "en": "What is in the bag?",
+              "next": "contents",
+              "kind": "curious"
+            },
+            {
+              "nl": "Ik ga liever naar huis.",
+              "en": "I would rather go home.",
+              "next": "reluctant",
+              "kind": "playful"
+            }
+          ]
+        },
+        {
+          "id": "contents",
+          "speaker": "Boswachter",
+          "nl": "Mijn brood en mijn schrift. Zonder mijn schrift kan ik mijn werk niet afmaken.",
+          "en": "My bread and my notebook. Without my notebook I cannot finish my work.",
+          "choices": [
+            {
+              "nl": "Dan help ik je.",
+              "en": "Then I will help you.",
+              "next": "clue",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "reluctant",
+          "speaker": "Boswachter",
+          "nl": "Dat begrijp ik. Het is niet ver. Als je toch langs het meer loopt, wil je dan even kijken?",
+          "en": "I understand. It is not far. If you are walking past the lake anyway, could you take a quick look?",
+          "choices": [
+            {
+              "nl": "Goed, waar moet ik zoeken?",
+              "en": "All right, where should I look?",
+              "next": "clue",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "clue",
+          "speaker": "Boswachter",
+          "nl": "Bij de grote boom, ten oosten van het meer. Dat is rechts van het meer.",
+          "en": "By the big tree, east of the lake. That is to the right of the lake.",
+          "choices": [
+            {
+              "nl": "Rechts van het meer, begrepen.",
+              "en": "To the right of the lake, got it.",
+              "next": "bye",
+              "kind": "natural"
+            },
+            {
+              "nl": "Links van het meer?",
+              "en": "To the left of the lake?",
+              "next": "repair",
+              "kind": "misunderstanding"
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "speaker": "Boswachter",
+          "nl": "Nee, rechts. Als je op je kaart kijkt, is dat het oosten.",
+          "en": "No, right. If you look at your map, that is east.",
+          "choices": [
+            {
+              "nl": "Ah, rechts!",
+              "en": "Ah, right!",
+              "next": "bye",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "bye",
+          "speaker": "Boswachter",
+          "nl": "Bedankt. Ik wacht hier op je.",
+          "en": "Thanks. I will wait here for you.",
+          "choices": [],
+          "end": "start_bag_search"
+        }
+      ]
+    },
+    {
+      "id": "c1_08",
+      "title": "Encontrar la bolsa",
+      "character": "narrator",
+      "location": "Árbol grande al este del lago",
+      "objective": "Localizar la bolsa mediante una instrucción.",
+      "entry": "step==7; at bag",
+      "completion": "Añadir tas a mochila; activar devolución.",
+      "vocabulary": "bij=near; gevonden=found; terugbrengen=to bring back",
+      "prototype_step": 7,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Narrador",
+          "nl": "Onder de grote boom ligt een tas. Zou die van de boswachter zijn?",
+          "en": "There is a bag under the big tree. Could it belong to the ranger?",
+          "choices": [
+            {
+              "nl": "Ik neem hem mee naar de boswachter.",
+              "en": "I will take it to the ranger.",
+              "next": "found",
+              "kind": "natural"
+            },
+            {
+              "nl": "Ik kijk of er een naam op staat.",
+              "en": "I will check whether there is a name on it.",
+              "next": "inspect",
+              "kind": "curious"
+            }
+          ]
+        },
+        {
+          "id": "inspect",
+          "speaker": "Narrador",
+          "nl": "Op de tas staat: Boswachter. Dit moet zijn tas zijn.",
+          "en": "The bag says: Ranger. This must be his bag.",
+          "choices": [
+            {
+              "nl": "Ik breng hem terug.",
+              "en": "I will bring it back.",
+              "next": "found",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "found",
+          "speaker": "Narrador",
+          "nl": "Je hebt de tas gevonden.",
+          "en": "You found the bag.",
+          "choices": [],
+          "end": "pick_up_bag"
+        }
+      ]
+    },
+    {
+      "id": "c1_09",
+      "title": "Devolver la bolsa",
+      "character": "ranger",
+      "location": "Bosque",
+      "objective": "Cerrar favor y recibir recompensa.",
+      "entry": "step==8; bag.tas==1",
+      "completion": "Quitar tas; +200 céntimos; bond+1 (comportamiento actual).",
+      "vocabulary": "graag gedaan=you are welcome; de beloning=reward; helpen=to help",
+      "prototype_step": 8,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Boswachter",
+          "nl": "Mijn tas! Waar heb je hem gevonden?",
+          "en": "My bag! Where did you find it?",
+          "choices": [
+            {
+              "nl": "Bij de grote boom, rechts van het meer.",
+              "en": "By the big tree, to the right of the lake.",
+              "next": "thanks",
+              "kind": "natural"
+            },
+            {
+              "nl": "In de supermarkt.",
+              "en": "In the supermarket.",
+              "next": "repair",
+              "kind": "misunderstanding"
+            },
+            {
+              "nl": "Mag ik weten wat er in het schrift staat?",
+              "en": "May I know what is in the notebook?",
+              "next": "notes",
+              "kind": "curious"
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "speaker": "Boswachter",
+          "nl": "In de supermarkt? Gek, ik was vandaag alleen in het bos. Lag hij niet bij de grote boom?",
+          "en": "In the supermarket? Strange, I was only in the woods today. Was it not by the big tree?",
+          "choices": [
+            {
+              "nl": "O ja, bij de boom!",
+              "en": "Oh yes, by the tree!",
+              "next": "thanks",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "notes",
+          "speaker": "Boswachter",
+          "nl": "Ik schrijf op welke Pokémon ik bij het meer zie. Misschien laat ik je later eens meekijken.",
+          "en": "I write down which Pokémon I see by the lake. Maybe I will let you have a look sometime.",
+          "choices": [
+            {
+              "nl": "Leuk! Hier is je tas.",
+              "en": "Nice! Here is your bag.",
+              "next": "thanks",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "thanks",
+          "speaker": "Boswachter",
+          "nl": "Heel erg bedankt. Hier is twee euro voor je hulp.",
+          "en": "Thank you very much. Here are two euros for your help.",
+          "choices": [
+            {
+              "nl": "Graag gedaan!",
+              "en": "You are welcome!",
+              "next": "bye",
+              "kind": "natural"
+            },
+            {
+              "nl": "Dank u wel!",
+              "en": "Thank you!",
+              "next": "bye",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "bye",
+          "speaker": "Boswachter",
+          "nl": "Tot de volgende keer!",
+          "en": "See you next time!",
+          "choices": [],
+          "end": "return_bag_reward"
+        }
+      ]
+    },
+    {
+      "id": "c1_10",
+      "title": "Regreso a casa",
+      "character": "mama",
+      "location": "Casa",
+      "objective": "Contar lo realizado y entregar compras.",
+      "entry": "step==9; fed; returned_bag",
+      "completion": "Entregar leche, pan y dos manzanas; fin capítulo 1.",
+      "vocabulary": "gedaan=done; gegeven=given; gevonden=found; geholpen=helped",
+      "prototype_step": 9,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Mama",
+          "nl": "Daar ben je weer! Heb je alles gekocht? En heeft Pikachu gegeten?",
+          "en": "There you are again! Did you buy everything? And has Pikachu eaten?",
+          "choices": [
+            {
+              "nl": "Ja, en ik heb de boswachter geholpen.",
+              "en": "Yes, and I helped the ranger.",
+              "next": "ranger",
+              "kind": "natural"
+            },
+            {
+              "nl": "Pikachu heeft een appel gekregen.",
+              "en": "Pikachu got an apple.",
+              "next": "apple",
+              "kind": "natural"
+            },
+            {
+              "nl": "Ik ben met de trein geweest.",
+              "en": "I went by train.",
+              "next": "train",
+              "kind": "playful"
+            }
+          ]
+        },
+        {
+          "id": "train",
+          "speaker": "Mama",
+          "nl": "Met de trein? En toch heb je melk, brood en appels bij je! Vertel eens: wat heb je echt gedaan?",
+          "en": "By train? And yet you have milk, bread and apples with you! Tell me: what did you actually do?",
+          "choices": [
+            {
+              "nl": "Ik heb boodschappen gedaan.",
+              "en": "I did the shopping.",
+              "next": "apple",
+              "kind": "natural"
+            },
+            {
+              "nl": "Ik heb ook de boswachter geholpen.",
+              "en": "I also helped the ranger.",
+              "next": "ranger",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "ranger",
+          "speaker": "Mama",
+          "nl": "Wat aardig van je! Wat was er gebeurd?",
+          "en": "How kind of you! What happened?",
+          "choices": [
+            {
+              "nl": "Hij was zijn tas kwijt.",
+              "en": "He had lost his bag.",
+              "next": "apple",
+              "kind": "natural"
+            },
+            {
+              "nl": "Ik heb zijn tas gevonden.",
+              "en": "I found his bag.",
+              "next": "apple",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "apple",
+          "speaker": "Mama",
+          "nl": "Goed zo. Dan zijn er nog twee appels voor ons. Zet de melk maar in de koelkast.",
+          "en": "Well done. Then there are two apples left for us. Put the milk in the fridge.",
+          "choices": [
+            {
+              "nl": "Doe ik!",
+              "en": "I will!",
+              "next": "bye",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "bye",
+          "speaker": "Mama",
+          "nl": "Dank je wel voor je hulp vandaag. Ga maar lekker uitrusten.",
+          "en": "Thank you for your help today. Go and have a nice rest.",
+          "choices": [],
+          "end": "finish_chapter_1"
+        }
+      ]
+    },
+    {
+      "id": "c2_01",
+      "title": "Pikachu no está",
+      "character": "mama",
+      "location": "Casa / patio",
+      "objective": "Descubrir ausencia y consultar a la vecina.",
+      "entry": "chapter==2; step==10",
+      "completion": "Activar búsqueda; Pikachu ausente del patio.",
+      "vocabulary": "weg=gone; nergens=nowhere; gezien=seen; de buurvrouw=female neighbor",
+      "prototype_step": 10,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Mama",
+          "nl": "Goedemorgen! Heb jij Pikachu gezien? Ik kan hem nergens in de tuin vinden.",
+          "en": "Good morning! Have you seen Pikachu? I cannot find him anywhere in the garden.",
+          "choices": [
+            {
+              "nl": "Nee, is hij weg?",
+              "en": "No, is he gone?",
+              "next": "clue",
+              "kind": "natural"
+            },
+            {
+              "nl": "Misschien slaapt hij nog.",
+              "en": "Maybe he is still asleep.",
+              "next": "sleep",
+              "kind": "curious"
+            },
+            {
+              "nl": "Ik ga eerst brood kopen.",
+              "en": "I will buy bread first.",
+              "next": "bread",
+              "kind": "playful"
+            }
+          ]
+        },
+        {
+          "id": "sleep",
+          "speaker": "Mama",
+          "nl": "Ik heb op zijn favoriete plekje gekeken. Hij is daar niet. Misschien weet de buurvrouw iets.",
+          "en": "I checked his favorite spot. He is not there. Maybe the neighbor knows something.",
+          "choices": [
+            {
+              "nl": "Ik ga het haar vragen.",
+              "en": "I will ask her.",
+              "next": "clue",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "bread",
+          "speaker": "Mama",
+          "nl": "We hebben nog brood van gisteren. Pikachu vinden is nu belangrijker.",
+          "en": "We still have bread from yesterday. Finding Pikachu is more important right now.",
+          "choices": [
+            {
+              "nl": "Je hebt gelijk.",
+              "en": "You are right.",
+              "next": "clue",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "clue",
+          "speaker": "Mama",
+          "nl": "Vraag aan de buurvrouw of zij hem heeft gezien. Ze stond vanochtend buiten.",
+          "en": "Ask the neighbor if she has seen him. She was outside this morning.",
+          "choices": [],
+          "end": "ask_neighbor"
+        }
+      ]
+    },
+    {
+      "id": "c2_02",
+      "title": "La vecina vio algo",
+      "character": "neighbor",
+      "location": "Camino del pueblo",
+      "objective": "Preguntar en pasado y comprender orientación.",
+      "entry": "step==11; near neighbor",
+      "completion": "Activar pista: flores a la izquierda del lago.",
+      "vocabulary": "vanochtend=this morning; lopen=to walk; links van=to the left of; de bloemen=flowers",
+      "prototype_step": 11,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Buurvrouw",
+          "nl": "Goedemorgen! Wat kijk je bezorgd. Is er iets?",
+          "en": "Good morning! You look worried. Is something wrong?",
+          "choices": [
+            {
+              "nl": "Heeft u Pikachu gezien?",
+              "en": "Have you seen Pikachu?",
+              "next": "seen",
+              "kind": "natural"
+            },
+            {
+              "nl": "Weet u waar de supermarkt is?",
+              "en": "Do you know where the supermarket is?",
+              "next": "shop",
+              "kind": "playful"
+            },
+            {
+              "nl": "Pikachu is niet in de tuin.",
+              "en": "Pikachu is not in the garden.",
+              "next": "seen",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "shop",
+          "speaker": "Buurvrouw",
+          "nl": "Die is verderop, maar zoek je niet je kleine gele vriendje? Ik zag hem vanochtend.",
+          "en": "It is further down the road, but aren’t you looking for your little yellow friend? I saw him this morning.",
+          "choices": [
+            {
+              "nl": "Waar heeft u hem gezien?",
+              "en": "Where did you see him?",
+              "next": "seen",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "seen",
+          "speaker": "Buurvrouw",
+          "nl": "Ja, hij liep naar het meer. Hij rende achter een vlinder aan. Kijk bij de bloemen, links van het meer.",
+          "en": "Yes, he walked toward the lake. He ran after a butterfly. Look by the flowers, to the left of the lake.",
+          "choices": [
+            {
+              "nl": "Bij de bloemen, links van het meer.",
+              "en": "By the flowers, to the left of the lake.",
+              "next": "bye",
+              "kind": "natural"
+            },
+            {
+              "nl": "Rechts van het meer?",
+              "en": "To the right of the lake?",
+              "next": "repair",
+              "kind": "misunderstanding"
+            },
+            {
+              "nl": "Was hij alleen?",
+              "en": "Was he alone?",
+              "next": "alone",
+              "kind": "curious"
+            }
+          ]
+        },
+        {
+          "id": "alone",
+          "speaker": "Buurvrouw",
+          "nl": "Ja, hij was alleen. Hij zag er vrolijk uit, hoor.",
+          "en": "Yes, he was alone. He looked cheerful, though.",
+          "choices": [
+            {
+              "nl": "Dank u, ik ga kijken.",
+              "en": "Thank you, I will have a look.",
+              "next": "bye",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "speaker": "Buurvrouw",
+          "nl": "Nee, links. Aan de kant waar de bloemen groeien, niet bij de grote boom.",
+          "en": "No, left. On the side where the flowers grow, not by the big tree.",
+          "choices": [
+            {
+              "nl": "Ah, bij de bloemen.",
+              "en": "Ah, by the flowers.",
+              "next": "bye",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "bye",
+          "speaker": "Buurvrouw",
+          "nl": "Succes! Laat je het even weten als je hem gevonden hebt?",
+          "en": "Good luck! Will you let me know when you have found him?",
+          "choices": [],
+          "end": "search_flowers"
+        }
+      ]
+    },
+    {
+      "id": "c2_03",
+      "title": "Reencuentro junto al lago",
+      "character": "pikachu",
+      "location": "Flores, izquierda del lago",
+      "objective": "Encontrar al compañero e invitarlo a volver.",
+      "entry": "step==12; near flowers",
+      "completion": "petFollowing=true; bond+1; activar regreso.",
+      "vocabulary": "daar ben je=there you are; meekomen=to come along; thuis=home; ongerust=worried",
+      "prototype_step": 12,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Narrador",
+          "nl": "Tussen de bloemen hoor je iets ritselen. Pikachu springt tevoorschijn!",
+          "en": "You hear something rustling among the flowers. Pikachu jumps out!",
+          "choices": [
+            {
+              "nl": "Daar ben je, Pikachu!",
+              "en": "There you are, Pikachu!",
+              "next": "pet",
+              "kind": "natural"
+            },
+            {
+              "nl": "Heb je een vlinder gezien?",
+              "en": "Did you see a butterfly?",
+              "next": "butterfly",
+              "kind": "curious"
+            }
+          ]
+        },
+        {
+          "id": "butterfly",
+          "speaker": "Narrador",
+          "nl": "Pikachu wijst naar een vlinder boven de bloemen en springt vrolijk op en neer.",
+          "en": "Pikachu points to a butterfly above the flowers and jumps up and down happily.",
+          "choices": [
+            {
+              "nl": "Wat leuk! Maar mama wacht op ons.",
+              "en": "How nice! But Mom is waiting for us.",
+              "next": "pet",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "pet",
+          "speaker": "Pikachu",
+          "nl": "Pika!",
+          "en": "Pika!",
+          "choices": [
+            {
+              "nl": "Kom maar mee naar huis.",
+              "en": "Come home with me.",
+              "next": "follow",
+              "kind": "natural"
+            },
+            {
+              "nl": "Wil je hier blijven spelen?",
+              "en": "Do you want to stay here and play?",
+              "next": "stay",
+              "kind": "curious"
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "speaker": "Narrador",
+          "nl": "Pikachu kijkt nog even naar de bloemen. Dan komt hij naast je staan.",
+          "en": "Pikachu looks at the flowers for a moment. Then he comes to stand beside you.",
+          "choices": [
+            {
+              "nl": "Kom, mama is ongerust.",
+              "en": "Come on, Mom is worried.",
+              "next": "follow",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "follow",
+          "speaker": "Narrador",
+          "nl": "Pikachu loopt met je mee.",
+          "en": "Pikachu walks along with you.",
+          "choices": [],
+          "end": "start_following"
+        }
+      ]
+    },
+    {
+      "id": "c2_04",
+      "title": "De vuelta con mamá",
+      "character": "mama",
+      "location": "Casa",
+      "objective": "Narrar dónde estaba Pikachu y concluir capítulo.",
+      "entry": "step==13; petFollowing; near home",
+      "completion": "Terminar capítulo 2; Pikachu vuelve al patio.",
+      "vocabulary": "jullie=you plural; weer=again; waar=where; de vlinder=butterfly",
+      "prototype_step": 13,
+      "nodes": [
+        {
+          "id": "start",
+          "speaker": "Mama",
+          "nl": "Daar zijn jullie! Wat ben ik blij. Waar heb je Pikachu gevonden?",
+          "en": "There you both are! I am so glad. Where did you find Pikachu?",
+          "choices": [
+            {
+              "nl": "Bij de bloemen, links van het meer.",
+              "en": "By the flowers, to the left of the lake.",
+              "next": "why",
+              "kind": "natural"
+            },
+            {
+              "nl": "Op het station.",
+              "en": "At the station.",
+              "next": "train",
+              "kind": "playful"
+            },
+            {
+              "nl": "Bij de grote boom.",
+              "en": "By the big tree.",
+              "next": "repair",
+              "kind": "misunderstanding"
+            }
+          ]
+        },
+        {
+          "id": "train",
+          "speaker": "Mama",
+          "nl": "Het station alweer? Volgens mij wil jij heel graag met de trein! Maar waar was Pikachu echt?",
+          "en": "The station again? I think you really want to take the train! But where was Pikachu really?",
+          "choices": [
+            {
+              "nl": "Bij het meer.",
+              "en": "By the lake.",
+              "next": "why",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "speaker": "Mama",
+          "nl": "Bij de boom waar je gisteren de tas vond, of bij de bloemen aan de andere kant?",
+          "en": "By the tree where you found the bag yesterday, or by the flowers on the other side?",
+          "choices": [
+            {
+              "nl": "Bij de bloemen, aan de linkerkant.",
+              "en": "By the flowers, on the left side.",
+              "next": "why",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "speaker": "Mama",
+          "nl": "Wat deed hij daar helemaal alleen?",
+          "en": "What was he doing there all by himself?",
+          "choices": [
+            {
+              "nl": "Hij rende achter een vlinder aan.",
+              "en": "He ran after a butterfly.",
+              "next": "bye",
+              "kind": "natural"
+            },
+            {
+              "nl": "Hij was aan het spelen.",
+              "en": "He was playing.",
+              "next": "bye",
+              "kind": "natural"
+            }
+          ]
+        },
+        {
+          "id": "bye",
+          "speaker": "Mama",
+          "nl": "Ach, nieuwsgierig als altijd. Fijn dat je weer thuis bent, Pikachu. En bedankt dat je hem hebt gezocht.",
+          "en": "Oh, curious as always. I am glad you are home again, Pikachu. And thanks for looking for him.",
+          "choices": [],
+          "end": "finish_chapter_2"
+        }
+      ]
+    }
+  ],
+  "ambient": [
+    {
+      "character": "mama",
+      "when": "c1 shopping active",
+      "nl": "Heb je het lijstje nog? Neem je tijd, maar vergeet de appels niet.",
+      "en": "Do you still have the list? Take your time, but don’t forget the apples."
+    },
+    {
+      "character": "mama",
+      "when": "after chapter 2",
+      "nl": "Laat Pikachu maar lekker in de tuin spelen.",
+      "en": "Let Pikachu enjoy playing in the garden."
+    },
+    {
+      "character": "employee",
+      "when": "shopping active; any shelf",
+      "nl": "De zuivel staat links, het brood in het midden en het fruit rechts.",
+      "en": "The dairy is on the left, the bread in the middle and the fruit on the right."
+    },
+    {
+      "character": "cashier",
+      "when": "before basket complete",
+      "nl": "Ben je al klaar met winkelen? Kijk nog even op je lijstje.",
+      "en": "Are you done shopping? Take another look at your list."
+    },
+    {
+      "character": "cashier",
+      "when": "after payment",
+      "nl": "Alles betaald! De uitgang is daar beneden.",
+      "en": "Everything is paid for! The exit is down there."
+    },
+    {
+      "character": "neighbor",
+      "when": "chapter 1",
+      "nl": "Goedemorgen! Wat een mooi weer vandaag, hè?",
+      "en": "Good morning! Lovely weather today, isn’t it?"
+    },
+    {
+      "character": "neighbor",
+      "when": "after chapter 2",
+      "nl": "Heb je hem gevonden? Wat fijn! Geef Pikachu maar een aai van mij.",
+      "en": "Did you find him? How lovely! Give Pikachu a little pet from me."
+    },
+    {
+      "character": "ranger",
+      "when": "before c1 bag quest",
+      "nl": "Blijf op de paden bij het meer. Daar kun je mooi wandelen.",
+      "en": "Stay on the paths by the lake. It is nice to walk there."
+    },
+    {
+      "character": "ranger",
+      "when": "after bag returned",
+      "nl": "Mijn schrift is weer terecht. Bedankt, hoor!",
+      "en": "My notebook is back where it belongs. Thanks again!"
+    },
+    {
+      "character": "pikachu",
+      "when": "garden; before feeding",
+      "nl": "Pikachu speelt in de tuin. Hij kijkt nieuwsgierig naar je.",
+      "en": "Pikachu is playing in the garden. He looks at you curiously."
+    },
+    {
+      "character": "pikachu",
+      "when": "garden; after feeding",
+      "nl": "Pikachu ligt tevreden in het gras.",
+      "en": "Pikachu lies contentedly in the grass."
+    },
+    {
+      "character": "pikachu",
+      "when": "chapter 2; following",
+      "nl": "Pikachu loopt vrolijk met je mee.",
+      "en": "Pikachu happily walks along with you."
+    }
+  ]
+}
