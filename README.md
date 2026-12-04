@@ -2,19 +2,53 @@
 
 RPG de inmersión en neerlandés (NL, con ayuda en EN): una aventura cotidiana con mamá, Pikachu y los vecinos del pueblo. Fangame personal, privado, no oficial.
 
+**v0.5 — Narrative Engine.** Juego nuevo (no una copia del prototipo v0.4.3) que implementa la biblia: capítulos 1 y 2 completos, diálogos ramificados NL/EN, ayuda bajo demanda, evidencia de aprendizaje registrada aparte de las elecciones narrativas.
+
+## Jugar
+
+Abre `index.html` en el navegador (funciona con doble clic, sin servidor). Para servirlo por localhost:
+
+```powershell
+python -m http.server 8123
+```
+
+Controles: flechas / WASD mover · **E** interactuar o avanzar · **1–3** elegir respuesta · **T** traducción EN · **V** vocabulario · **L** progreso · **Esc** cerrar.
+
 ## Estructura
 
-- `docs/GAME_NARRATIVE_BIBLE_v0.5.1.md` — biblia de diseño y narrativa (fuente de verdad)
-- `docs/GAME_NARRATIVE_BIBLE_pack.md` — versión incluida en el Developer Pack (referencia)
-- `data/dialogues_chapters_01_02.json` — 14 escenas NL/EN, eventos, vocabulario, diálogo ambiental
-- `prototype/v0.4.3/index.html` — prototipo validado (referencia de flow, UI y estado)
-- `assets/` — (pendiente) tilesets, personajes, pokemon, items, audio + `ASSET_SOURCES.md`
+```
+index.html, style.css
+src/core.js       estado, catálogo de productos, pasos de misión, guardado local
+src/sprites.js    sprites y iconos procedurales (sustituibles por assets reales)
+src/world.js      mapas, colisiones, movimiento por casillas, NPC, Pikachu, render
+src/dialogue.js   DialogueController + panel de ayuda NL/EN y vocabulario
+src/quest.js      QuestController: entradas/salidas, acciones verificadas, eventos
+src/learn.js      LearningTracker (evidencia de comprensión vs elecciones)
+src/ui.js         panel lateral, selector de productos/comida, tarjetas, progreso
+src/main.js       bucle, teclado, pantalla de título
+src/data.js       GENERADO desde data/*.json (no editar a mano)
+data/             fuente de los diálogos (JSON)
+tools/build-data.mjs   fusiona y valida los JSON -> src/data.js
+docs/             biblia de diseño v0.5.1 (fuente de verdad)
+prototype/v0.4.3  prototipo anterior, solo referencia
+```
 
-## Siguiente paso (roadmap v0.5)
+## Editar diálogos
 
-Implementar el Narrative Engine sobre una copia de v0.4.3 (`src/`), con DialogueController, QuestController, WorldController, LearningTracker y GameState. Ver sección 8 de la biblia y sus criterios de aceptación.
+1. Edita `data/dialogues_chapters_01_02.json` (base) o `data/dialogues_extra.json` (nodos/líneas añadidos).
+2. Ejecuta `node tools/build-data.mjs` (valida destinos y textos NL/EN y regenera `src/data.js`).
 
-## Notas
+## Qué cubre
 
-- Servir por localhost (no `file://`) para que `fetch` del JSON funcione.
-- Revisar licencias antes de añadir assets externos; no publicar el repo.
+- Mamá, empleado, cajero, guardabosques, vecina y Pikachu con escenas, ramas `curious`/`playful`/`misunderstanding` y líneas ambientales que no cambian el estado.
+- Compra en el súper con selector de producto y cantidad; producto o cantidad incorrectos dan pista contextual sin tocar la cesta. Pago único de 5,05 € (tarjeta o efectivo, con o sin recibo), recompensa de 2 € y saldo final 6,95 €.
+- Pikachu libre en el patio, dormido tras comer, ausente en el capítulo 2, y siguiéndote de vuelta a casa.
+- Guardado automático local (localStorage).
+
+## Pendiente
+
+- Revisión del neerlandés por un hablante nativo; ajustar ritmo y longitud de frases jugando.
+- Sustituir sprites/tiles procedurales por assets con licencia revisada (ver sección 9 de la biblia y `assets/ASSET_SOURCES.md` cuando existan).
+- Capítulos 3–5 (solo tras validar el aprendizaje con las tres sesiones de la biblia).
+
+Revisar licencias antes de añadir assets externos; no publicar el repo.

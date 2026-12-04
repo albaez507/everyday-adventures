@@ -1,0 +1,74 @@
+// Bucle principal, entrada de teclado y pantalla de titulo.
+(function () {
+  const EA = window.EA;
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('game'), ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  let started = false, last = 0, time = 0;
+
+  const MOVE = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
+  const blocked = () => EA.Dialogue.active || EA.UI.pickerOpen || EA.UI.overlayOpen || EA.UI.learnOpen;
+
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (EA.UI.overlayOpen) { if (EA.UI.overlayKey && EA.UI.overlayKey(e)) e.preventDefault(); return; }
+    if (!started) return;
+    if (EA.UI.learnOpen) { if (k === 'Escape' || k === 'l' || k === 'L') EA.UI.toggleLearn(); e.preventDefault(); return; }
+    if (EA.UI.pickerOpen) { if (EA.UI.pickerKey(e)) e.preventDefault(); return; }
+    if (EA.Dialogue.active) { if (EA.Dialogue.key(e)) e.preventDefault(); return; }
+    if (k === 'l' || k === 'L') { EA.UI.toggleLearn(); return; }
+    if (MOVE[k]) { e.preventDefault(); if (!e.repeat) EA.World.keyDown(MOVE[k]); return; }
+    if ((k === 'e' || k === 'E' || k === 'Enter' || k === ' ') && !e.repeat) {
+      e.preventDefault();
+      if (!EA.World.isBusy()) EA.Quest.interact(EA.World.target());
+    }
+  });
+  window.addEventListener('keyup', (e) => { if (MOVE[e.key]) EA.World.keyUp(MOVE[e.key]); });
+  window.addEventListener('blur', () => EA.World.clearKeys());
+
+  function hint() {
+    const el = $('hint');
+    if (blocked() || !started) { el.hidden = true; return; }
+    const t = EA.World.target();
+    if (!t) { el.hidden = true; return; }
+    el.innerHTML = `<b>E</b> ${t.type === 'shelf' ? 'Bekijk' : t.type === 'bag' ? 'Pak' : t.type === 'flowers' ? 'Kijk' : 'Praat met'} · ${t.label}`;
+    el.hidden = false;
+  }
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts; time += dt;
+    if (started) {
+      EA.World.update(dt, !blocked());
+      EA.World.render(ctx, time);
+      hint();
+    }
+    EA.UI.drawPortrait(time);
+    requestAnimationFrame(loop);
+  }
+
+  function begin(fresh) {
+    if (fresh) { EA.clearSave(); EA.S = EA.newState(); EA.Learn.reset(); } else EA.load();
+    EA.World.init(EA.S);
+    EA.Dialogue.showIdle();
+    EA.UI.refresh();
+    $('overlay').hidden = true; EA.UI.overlayOpen = false;
+    started = true;
+  }
+
+  EA.showTitle = function () {
+    EA.World.clearKeys();
+    const has = EA.hasSave();
+    EA.UI.card({
+      kicker: 'Een aventuur in het Nederlands', title: 'Everyday Adventures',
+      body: 'Help mama, zorg voor Pikachu en maak vrienden in het dorp.<br><small>Everyday Adventures — an immersive Dutch RPG. Personal, unofficial fan project.</small>',
+      button: has ? 'Doorgaan ▸' : 'Nieuw spel ▸',
+      onClick: () => begin(!has),
+      secondary: has ? { label: 'Nieuw spel', onClick: () => begin(true) } : (started ? { label: 'Terug', onClick: () => {} } : null),
+    });
+  };
+
+  EA.UI.init();
+  EA.showTitle();
+  requestAnimationFrame(loop);
+})();
