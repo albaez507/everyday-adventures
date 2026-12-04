@@ -74,7 +74,21 @@
 
   // ---------- Dibujo de tiles ----------
   const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  // Tiles de la hoja gen2 (8x8): [columna, fila]. Orden segun la tabla del README del repo.
+  const TILE_MAP = { path: [0, 0], gravel: [1, 0], grass: [2, 0], tallgrass: [3, 0], tree: [[4, 0], [5, 0], [6, 0], [7, 0]], flower: [[0, 2], [1, 2]] };
+  // Experimento: apagado por defecto. La hoja Custom.png no trae agua, techos ni paredes, y mezclada con el
+  // resto se ve ruidosa. Activar con EA.TILE_ART = true (en assets.js) para probar; el mapeo del arbol aun es incorrecto.
+  const sheet = () => (EA.TILE_ART && EA.Assets && EA.Assets.get('gen2')) || null;
+  // Dibuja un tile de 16x16 como 2x2 tiles de 8x8 (pickFn elige el tile de cada cuarto)
+  function quad(c, sh, px, py, pick) {
+    for (let qy = 0; qy < 2; qy++) for (let qx = 0; qx < 2; qx++) {
+      const t = pick(qx, qy); if (!t) continue;
+      c.drawImage(sh, t[0] * 8, t[1] * 8, 8, 8, px + qx * 8, py + qy * 8, 8, 8);
+    }
+  }
   function grass(c, px, py, x, y) {
+    const sh = sheet();
+    if (sh) { quad(c, sh, px, py, () => TILE_MAP.grass); return; }
     R(c, px, py, TS, TS, '#79c257');
     if (hash(x, y, 1) > 0.45) R(c, px + 1 + ((hash(x, y, 2) * 12) | 0), py + 1 + ((hash(x, y, 3) * 12) | 0), 2, 1, '#69ae47');
     if (hash(x, y, 4) > 0.6) R(c, px + 1 + ((hash(x, y, 8) * 12) | 0), py + 1 + ((hash(x, y, 9) * 12) | 0), 1, 1, '#8bd569');
@@ -106,6 +120,10 @@
       return;
     }
     // Exterior
+    if (ch === 'p' && sheet()) {
+      quad(c, sheet(), px, py, (qx, qy) => (hash(x * 2 + qx, y * 2 + qy, 15) > 0.82 ? TILE_MAP.gravel : TILE_MAP.path));
+      return;
+    }
     if (ch === 'p') {
       R(c, px, py, TS, TS, '#dcbf85');
       R(c, px + ((hash(x, y, 11) * 12) | 0), py + ((hash(x, y, 12) * 12) | 0), 2, 1, '#c9a666');
@@ -123,7 +141,11 @@
       return;
     }
     grass(c, px, py, x, y);
-    if (ch === 't') {
+    if (ch === 't' && sheet()) {
+      quad(c, sheet(), px, py, (qx, qy) => TILE_MAP.tree[qy * 2 + qx]);
+    } else if (ch === 'f' && sheet()) {
+      quad(c, sheet(), px, py, (qx, qy) => (hash(x * 2 + qx, y * 2 + qy, 33) > 0.45 ? TILE_MAP.flower[(x + y + qx + qy) % 2] : null));
+    } else if (ch === 't') {
       R(c, px + 7, py + 10, 3, 5, '#6f4420');
       R(c, px + 3, py + 1, 10, 11, '#2c7a3a'); R(c, px + 2, py + 3, 12, 7, '#2c7a3a');
       R(c, px + 4, py + 2, 4, 3, '#46a257'); R(c, px + 9, py + 8, 4, 3, '#236331');
@@ -214,6 +236,7 @@
     get mapId() { return mapId; },
     shelfAt,
     isBusy: () => !!fade,
+    invalidate() { for (const k of Object.keys(cache)) delete cache[k]; },
 
     init(S) {
       mapId = S.map; P.x = S.px; P.y = S.py; P.dir = S.pdir; P.mv = null; P.frame = 0;
