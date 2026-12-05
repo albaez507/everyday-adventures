@@ -32,7 +32,9 @@
     goto(nodeId || 'start');
   };
 
+  let enInline = false; // T: el texto de la caja se reemplaza por la version en ingles (por linea)
   function goto(id) {
+    enInline = false;
     node = scene.nodes.find((n) => n.id === id);
     if (!node) { console.warn('Nodo inexistente', scene.id, id); finish(null); return; }
     sel = 0; full = node.nl; pos = 0; typed = false;
@@ -138,7 +140,7 @@
       body = list.length ? '<ul class="vocab">' + list.map((it) => `<li><b>${it.nl}</b> — ${it.en}</li>`).join('') + '</ul>' : '<p class="en">No vocabulary for this line.</p>';
       if (v.all.length > v.rel.length && v.rel.length) body += `<button class="mini" data-act="all">${help.all ? 'Only this line' : 'All words in this scene'}</button>`;
     }
-    el.innerHTML = `<div class="tabs"><button data-act="en" class="${help.tab === 'en' ? 'on' : ''}">EN</button><button data-act="vocab" class="${help.tab === 'vocab' ? 'on' : ''}">Words</button><button data-act="close" aria-label="Close help">✕</button></div><div class="body">${body}</div>`;
+    el.innerHTML = `<div class="tabs"><button data-act="vocab" class="${help.tab === 'vocab' ? 'on' : ''}">Words</button><button data-act="close" aria-label="Close help">✕</button></div><div class="body">${body}</div>`;
     el.hidden = false;
     el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
       const a = b.dataset.act;
@@ -155,8 +157,24 @@
     renderHelp();
   }
   function closeHelp() { help.open = false; $('help').hidden = true; }
+  function applyInline() {
+    const box = $('dialogue'); if (!box) return;
+    box.classList.toggle('en', enInline);
+    const t = $('dlgText'); if (t) t.textContent = enInline ? node.en : full;
+    box.querySelectorAll('.choice span').forEach((s, i) => { if (node.choices[i]) s.textContent = enInline ? node.choices[i].en : node.choices[i].nl; });
+    const b = box.querySelector('[data-act=t]'); if (b) b.classList.toggle('on', enInline);
+  }
   D.toggleHelp = function (tab) {
     if (!D.active) return;
+    if (tab === 'en') {
+      if (!typed) completeTyping();
+      enInline = !enInline;
+      if (enInline) {
+        helped = true; stats.help++; EA.Learn.log('help', { scene: scene.id, node: node.id });
+        if (node.choices.length) { stats.opts++; EA.Learn.log('opts', { scene: scene.id }); }
+      }
+      applyInline(); closeHelp(); return;
+    }
     if (help.open && help.tab === tab) closeHelp(); else openTab(tab);
   };
 })();

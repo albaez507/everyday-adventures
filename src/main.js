@@ -67,8 +67,9 @@
         `<div class="dlg-text" style="overflow:visible">${text}</div><div class="dlg-choices" style="visibility:visible">${choices.map((c, i) => `<button class="choice"><i>${i + 1}</i><span>${c}</span></button>`).join('')}</div>`;
       max = Math.max(max, probe.getBoundingClientRect().height);
     };
-    for (const s of Object.values(EA.scenes)) for (const n of s.nodes) measure(n.speaker || 'Mama', n.nl, (n.choices || []).map((c) => c.nl));
-    for (const a of EA.ambient) measure('Winkelmedewerker', a.nl, []);
+    // se mide tambien la version en ingles (T la pone en la caja) y se toma la mas alta
+    for (const s of Object.values(EA.scenes)) for (const n of s.nodes) { measure(n.speaker || 'Mama', n.nl, (n.choices || []).map((c) => c.nl)); measure(n.speaker || 'Mama', n.en, (n.choices || []).map((c) => c.en)); }
+    for (const a of EA.ambient) { measure('Winkelmedewerker', a.nl, []); measure('Winkelmedewerker', a.en, []); }
     probe.remove(); box.id = real;
     root.style.setProperty('--dlg-h', Math.ceil(max) + 2 + 'px');
   }

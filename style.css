@@ -237,3 +237,8 @@ body.nopad #dialogue:has(.idle)::after { content: "Tik op iemand om te praten.";
   .pname { font-size: 14px; } .pstate { font-size: 11px; margin-bottom: 0; }
   .stats b { font-size: 14px; } .qnl { font-size: 13px; }
 }
+
+/* T: version en ingles dentro de la caja */
+#dialogue.en .dlg-text, #dialogue.en .choice span { color: #1d4f91; font-style: italic; }
+#dialogue.en .speaker::after { content: " · EN"; color: var(--amber); font-size: .8em; }
+.dlg-tools button.on { background: var(--amber); }
