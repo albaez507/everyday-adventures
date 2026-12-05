@@ -68,7 +68,7 @@
     const has = EA.hasSave();
     EA.UI.card({
       kicker: 'Een aventuur in het Nederlands', title: 'Everyday Adventures',
-      body: 'Help mama, zorg voor Pikachu en maak vrienden in het dorp.<br><small>Everyday Adventures — an immersive Dutch RPG. Personal, unofficial fan project.</small>',
+      body: 'Help mama, zorg voor Pikachu en maak vrienden in het dorp.<br><small>Everyday Adventures — an immersive Dutch RPG. Personal, unofficial fan project. · v0.3</small>',
       button: has ? 'Doorgaan ▸' : 'Nieuw spel ▸',
       onClick: () => begin(!has),
       secondary: has ? { label: 'Nieuw spel', onClick: () => begin(true) } : (started ? { label: 'Terug', onClick: () => {} } : null),
