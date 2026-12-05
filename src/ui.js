@@ -79,11 +79,12 @@
         const g = EA.GOODS[id];
         return `<button class="pk-card ${pk.sel === id ? 'sel' : ''}" data-id="${id}"><span class="pic"></span><b>${g.nl}</b>${pk.gloss ? `<em>${g.en}</em>` : ''}${shop ? `<span class="price">${EA.fmt(g.price)}</span>` : ''}</button>`;
       }).join('') + (pk.items.length ? '' : '<p class="empty">Je tas is leeg.</p>') + `</div>` +
+      (shop ? `<div class="pk-fun">${pk.sel && EA.FUN[pk.sel] ? `${EA.FUN[pk.sel].nl}${pk.gloss ? `<em>${EA.FUN[pk.sel].en}</em>` : ''}` : 'Kies een product.'}</div>` : '') +
       `<div class="pk-foot">` +
       (shop ? `<div class="qty ${pk.sel ? '' : 'off'}"><button data-act="minus" aria-label="Less">−</button><b id="pkqty">${pk.qty}</b><button data-act="plus" aria-label="More">+</button></div>` : '<div></div>') +
       `<div class="pk-btns"><button class="ghost" data-act="close">Esc · Sluiten</button><button class="go" data-act="ok" ${pk.sel ? '' : 'disabled'}>E · ${shop ? 'In mandje' : 'Geven'}</button></div></div></div>`;
     el.hidden = false;
-    el.querySelectorAll('.pk-card').forEach((b) => { for (let i = 0; i < (shop ? 3 : 1); i++) b.querySelector('.pic').appendChild(EA.iconCanvas(b.dataset.id, 48)); b.addEventListener('click', () => { pk.sel = b.dataset.id; pk.qty = 1; renderPicker(); }); });
+    el.querySelectorAll('.pk-card').forEach((b) => { for (let i = 0; i < (shop ? (pk.items.length > 3 ? 2 : 3) : 1); i++) b.querySelector('.pic').appendChild(EA.iconCanvas(b.dataset.id, 48)); b.addEventListener('click', () => { pk.sel = b.dataset.id; pk.qty = 1; renderPicker(); }); });
     el.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => pickerAct(b.dataset.act)));
   }
   function pickerAct(a) {

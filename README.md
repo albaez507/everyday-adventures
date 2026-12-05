@@ -46,6 +46,8 @@ prototype/v0.4.3  prototipo anterior, solo referencia
 - Pikachu libre en el patio, dormido tras comer, ausente en el capítulo 2, y siguiéndote de vuelta a casa.
 - Guardado automático local (localStorage).
 
+Diseno del pueblo y del catalogo de la tienda (humor incluido): `docs/VILLAGE_DESIGN.md`. Hay una estacion cerrada y carteles direccionales en el mapa.
+
 ## Pendiente
 
 - Revisión del neerlandés por un hablante nativo; ajustar ritmo y longitud de frases jugando.

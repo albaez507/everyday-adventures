@@ -32,7 +32,7 @@
     if (blocked() || !started) { el.hidden = true; return; }
     const t = EA.World.target();
     if (!t) { el.hidden = true; return; }
-    el.innerHTML = `<b>E</b> ${t.type === 'shelf' ? 'Bekijk' : t.type === 'bag' ? 'Pak' : t.type === 'flowers' ? 'Kijk' : 'Praat met'} · ${t.label}`;
+    el.innerHTML = `<b>E</b> ${t.type === 'shelf' || t.type === 'door' ? 'Bekijk' : t.type === 'bag' ? 'Pak' : t.type === 'flowers' ? 'Kijk' : 'Praat met'} · ${t.label}`;
     el.hidden = false;
   }
 

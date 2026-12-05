@@ -1,96 +1,180 @@
 {
-  "version": "0.5-extra",
-  "note": "Lineas adicionales propuestas para el motor v0.5: nodos de error que faltaban y dialogo ambiental extra. Se fusionan con dialogues_chapters_01_02.json en tools/build-data.mjs. Pendiente de revision nativa.",
-  "nodes": {
-    "c1_02": [
-      {
-        "id": "wrong_product",
-        "speaker": "Winkelmedewerker",
-        "nl": "Dat is geen melk. Zoek het pak melk in het koelvak, naast de yoghurt.",
-        "en": "That is not milk. Look for the carton of milk in the refrigerated section, next to the yogurt.",
-        "choices": [],
-        "end": "retry_product"
-      },
-      {
-        "id": "wrong_quantity",
-        "speaker": "Winkelmedewerker",
-        "nl": "Heb je meer dan één pak nodig? Op je lijstje staat er maar één.",
-        "en": "Do you need more than one carton? Your list only says one.",
-        "choices": [],
-        "end": "retry_product"
-      }
-    ],
-    "c1_03": [
-      {
-        "id": "wrong_other",
-        "speaker": "Winkelmedewerker",
-        "nl": "Dat is niet wat er op je lijstje staat. Je zoekt bruinbrood, het donkere brood.",
-        "en": "That is not what your list says. You are looking for brown bread, the dark bread.",
-        "choices": [],
-        "end": "retry_product"
-      }
-    ]
-  },
-  "ambient": [
-    {
-      "character": "mama",
-      "when": "c1 feed pikachu",
-      "nl": "Heb je Pikachu al iets te eten gegeven? Hij wacht in de tuin.",
-      "en": "Have you given Pikachu something to eat yet? He is waiting in the garden."
-    },
-    {
-      "character": "mama",
-      "when": "c1 helping ranger",
-      "nl": "Fijn dat je iemand helpt. Kom daarna terug met de boodschappen.",
-      "en": "Nice that you are helping someone. Come back afterwards with the groceries."
-    },
-    {
-      "character": "mama",
-      "when": "c2 searching",
-      "nl": "Vraag maar aan de buurvrouw. Ze stond vanochtend buiten.",
-      "en": "Just ask the neighbor. She was outside this morning."
-    },
-    {
-      "character": "ranger",
-      "when": "bag search",
-      "nl": "Bij de grote boom, ten oosten van het meer. Veel succes!",
-      "en": "By the big tree, east of the lake. Good luck!"
-    },
-    {
-      "character": "neighbor",
-      "when": "c2 after clue",
-      "nl": "Heb je hem al gevonden? Kijk bij de bloemen, links van het meer.",
-      "en": "Have you found him yet? Look by the flowers, to the left of the lake."
-    },
-    {
-      "character": "narrator",
-      "when": "no list yet",
-      "nl": "Je hebt nog geen boodschappenlijst. Praat eerst met mama.",
-      "en": "You do not have a shopping list yet. Talk to Mom first."
-    },
-    {
-      "character": "narrator",
-      "when": "basket complete",
-      "nl": "Je mandje is al vol. Ga naar de kassa.",
-      "en": "Your basket is already full. Go to the checkout."
-    },
-    {
-      "character": "narrator",
-      "when": "shop done",
-      "nl": "Je hebt alles al gekocht. Tijd om naar huis te gaan.",
-      "en": "You have already bought everything. Time to go home."
-    },
-    {
-      "character": "narrator",
-      "when": "wrong shelf",
-      "nl": "Dit staat niet op je lijstje. Kijk nog eens naar je lijstje.",
-      "en": "This is not on your list. Take another look at your list."
-    },
-    {
-      "character": "narrator",
-      "when": "flowers before pikachu",
-      "nl": "Hier zijn alleen bloemen en een vlinder. Misschien weet de buurvrouw meer.",
-      "en": "There are only flowers and a butterfly here. Maybe the neighbor knows more."
-    }
+ "version": "0.5-extra",
+ "note": "Lineas adicionales propuestas para el motor v0.5: nodos de error que faltaban y dialogo ambiental extra. Se fusionan con dialogues_chapters_01_02.json en tools/build-data.mjs. Pendiente de revision nativa.",
+ "nodes": {
+  "c1_02": [
+   {
+    "id": "wrong_product",
+    "speaker": "Winkelmedewerker",
+    "nl": "Dat is geen melk. Zoek het pak melk in het koelvak, naast de yoghurt.",
+    "en": "That is not milk. Look for the carton of milk in the refrigerated section, next to the yogurt.",
+    "choices": [],
+    "end": "retry_product"
+   },
+   {
+    "id": "wrong_quantity",
+    "speaker": "Winkelmedewerker",
+    "nl": "Heb je meer dan één pak nodig? Op je lijstje staat er maar één.",
+    "en": "Do you need more than one carton? Your list only says one.",
+    "choices": [],
+    "end": "retry_product"
+   }
+  ],
+  "c1_03": [
+   {
+    "id": "wrong_other",
+    "speaker": "Winkelmedewerker",
+    "nl": "Dat is niet wat er op je lijstje staat. Je zoekt bruinbrood, het donkere brood.",
+    "en": "That is not what your list says. You are looking for brown bread, the dark bread.",
+    "choices": [],
+    "end": "retry_product"
+   }
   ]
+ },
+ "ambient": [
+  {
+   "character": "mama",
+   "when": "c1 feed pikachu",
+   "nl": "Heb je Pikachu al iets te eten gegeven? Hij wacht in de tuin.",
+   "en": "Have you given Pikachu something to eat yet? He is waiting in the garden."
+  },
+  {
+   "character": "mama",
+   "when": "c1 helping ranger",
+   "nl": "Fijn dat je iemand helpt. Kom daarna terug met de boodschappen.",
+   "en": "Nice that you are helping someone. Come back afterwards with the groceries."
+  },
+  {
+   "character": "mama",
+   "when": "c2 searching",
+   "nl": "Vraag maar aan de buurvrouw. Ze stond vanochtend buiten.",
+   "en": "Just ask the neighbor. She was outside this morning."
+  },
+  {
+   "character": "ranger",
+   "when": "bag search",
+   "nl": "Bij de grote boom, ten oosten van het meer. Veel succes!",
+   "en": "By the big tree, east of the lake. Good luck!"
+  },
+  {
+   "character": "neighbor",
+   "when": "c2 after clue",
+   "nl": "Heb je hem al gevonden? Kijk bij de bloemen, links van het meer.",
+   "en": "Have you found him yet? Look by the flowers, to the left of the lake."
+  },
+  {
+   "character": "narrator",
+   "when": "no list yet",
+   "nl": "Je hebt nog geen boodschappenlijst. Praat eerst met mama.",
+   "en": "You do not have a shopping list yet. Talk to Mom first."
+  },
+  {
+   "character": "narrator",
+   "when": "basket complete",
+   "nl": "Je mandje is al vol. Ga naar de kassa.",
+   "en": "Your basket is already full. Go to the checkout."
+  },
+  {
+   "character": "narrator",
+   "when": "shop done",
+   "nl": "Je hebt alles al gekocht. Tijd om naar huis te gaan.",
+   "en": "You have already bought everything. Time to go home."
+  },
+  {
+   "character": "narrator",
+   "when": "wrong shelf",
+   "nl": "Dit staat niet op je lijstje. Kijk nog eens naar je lijstje.",
+   "en": "This is not on your list. Take another look at your list."
+  },
+  {
+   "character": "narrator",
+   "when": "flowers before pikachu",
+   "nl": "Hier zijn alleen bloemen en een vlinder. Misschien weet de buurvrouw meer.",
+   "en": "There are only flowers and a butterfly here. Maybe the neighbor knows more."
+  },
+  {
+   "character": "employee",
+   "when": "shopping active; any shelf",
+   "nl": "Probeer de kaas niet te vroeg te kopen. Hij wordt elke dag ouder.",
+   "en": "Try not to buy the cheese too early. It gets older every day."
+  },
+  {
+   "character": "employee",
+   "when": "shopping active; any shelf",
+   "nl": "Ik werk hier al jaren. De appels kennen mij bij naam.",
+   "en": "I have worked here for years. The apples know me by name."
+  },
+  {
+   "character": "employee",
+   "when": "shopping active; any shelf",
+   "nl": "Zoek je iets? Het brood staat bij het brood. Logisch, hè?",
+   "en": "Looking for something? The bread is with the bread. Logical, right?"
+  },
+  {
+   "character": "cashier",
+   "when": "before basket complete",
+   "nl": "Eerst je mandje vullen, dan komen wij elkaar weer tegen.",
+   "en": "First fill your basket, then we will meet again."
+  },
+  {
+   "character": "cashier",
+   "when": "before basket complete",
+   "nl": "Ik tel de dag in bonnetjes. Vandaag al honderd!",
+   "en": "I count the day in receipts. A hundred already today!"
+  },
+  {
+   "character": "cashier",
+   "when": "after payment",
+   "nl": "Dank je wel! Tot snel. En de trein? Die is vast weer te laat.",
+   "en": "Thank you! See you soon. And the train? It is surely late again."
+  },
+  {
+   "character": "cashier",
+   "when": "after payment",
+   "nl": "Fijne dag! Geef Pikachu een appel van mij. Nee, grapje.",
+   "en": "Have a nice day! Give Pikachu an apple from me. No, just kidding."
+  },
+  {
+   "character": "neighbor",
+   "when": "chapter 1",
+   "nl": "Mooi weer, hè? Als de trein niet rijdt, kijk ik naar de wolken.",
+   "en": "Nice weather, right? When the train does not run, I watch the clouds."
+  },
+  {
+   "character": "neighbor",
+   "when": "after chapter 2",
+   "nl": "Pikachu thuis, mama blij, de buurvrouw ook. Mooi.",
+   "en": "Pikachu at home, Mom happy, the neighbor too. Lovely."
+  },
+  {
+   "character": "ranger",
+   "when": "before c1 bag quest",
+   "nl": "Het meer is rustig vandaag. De eenden hebben vrij.",
+   "en": "The lake is quiet today. The ducks have the day off."
+  },
+  {
+   "character": "ranger",
+   "when": "after bag returned",
+   "nl": "Dank voor de tas! Er zat een sandwich in. Die was ook van jou, toch?",
+   "en": "Thanks for the bag! There was a sandwich in it. That was yours too, right?"
+  },
+  {
+   "character": "mama",
+   "when": "after chapter 2",
+   "nl": "Zin in een ritje met de trein? Nee? Dan maak ik thee.",
+   "en": "Fancy a train ride? No? Then I will make tea."
+  },
+  {
+   "character": "narrator",
+   "when": "station closed",
+   "nl": "De deur van het station is dicht. Een briefje: \"Trein komt zo. Misschien.\"",
+   "en": "The station door is closed. A note: \"Train coming soon. Maybe.\""
+  },
+  {
+   "character": "narrator",
+   "when": "station closed",
+   "nl": "Je klopt aan. Niemand thuis. Alleen een duif kijkt je aan.",
+   "en": "You knock. Nobody home. Only a pigeon looks at you."
+  }
+ ]
 }

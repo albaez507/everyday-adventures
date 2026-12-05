@@ -73,6 +73,8 @@
         S.seen['list' + st] = true;
         D().start(step.scene, 'start', { shelf: target.id });
       } else EA.UI.openPicker('shop', { shelf: target.id });
+    } else if (target.type === 'door') {
+      D().sayAmbient('narrator', 'station closed', 'Verteller');
     } else if (target.type === 'bag') {
       D().start('c1_08', 'start', {});
     } else if (target.type === 'flowers') {

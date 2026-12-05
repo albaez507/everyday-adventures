@@ -93,7 +93,7 @@
   };
   EA.drawIcon = function (c, id, s) { c.save(); c.scale(s || 1, s || 1); (ICONS[id] || ICONS.apple)(c); c.restore(); };
   // Iconos de comida de LucaPixel (CC0): recuadro [x, y, ancho, alto] dentro de la hoja. Sin icono (leche, tas): dibujo procedural.
-  const FOOD = { apple: [1, 0, 14, 15], banana: [23, 6, 16, 8], cheese: [136, 1, 14, 14], brown: [93, 4, 13, 10], white: [1, 64, 14, 12], bun: [66, 19, 14, 14], pear: [92, 38, 10, 16] };
+  const FOOD = { apple: [1, 0, 14, 15], banana: [23, 6, 16, 8], cheese: [136, 1, 14, 14], brown: [93, 4, 13, 10], white: [1, 64, 14, 12], bun: [66, 19, 14, 14], pear: [92, 38, 10, 16], egg: [108, 18, 11, 14], croissant: [88, 18, 12, 15], lemon: [134, 86, 16, 11] };
   EA.iconCanvas = function (id, px) {
     const cv = document.createElement('canvas'); cv.width = px; cv.height = px;
     const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;

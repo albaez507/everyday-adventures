@@ -2,7 +2,7 @@
 (function () {
   const EA = window.EA;
   const TS = 32, U = 16, VW = 20, VH = 15; // TS = pixeles por casilla en pantalla; U = unidad de dibujo procedural (se escala x2)
-  const SOLID = new Set(['w', 't', 'T', 'h', 'r', 'd', '=', 's', 'S', 'W', 'K', 'C']);
+  const SOLID = new Set(['w', 't', 'T', 'h', 'r', 'd', 'E', 'g', '=', 's', 'S', 'W', 'K', 'C']);
   const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   const STEP_TIME = 0.16; // segundos por casilla
   const GARDEN = { x0: 3, y0: 18, x1: 10, y1: 25 };
@@ -44,6 +44,8 @@
       if (inBox(x, y, 1, 12, 12, 27) || inBox(x, y, 9, 3, 15, 10) || inBox(x, y, 27, 13, 38, 24) || inBox(x, y, 27, 5, 34, 13) || inBox(x, y, 13, 13, 20, 21)) continue;
       g[y][x] = 't';
     }
+    // estacion (cerrada) y carteles direccionales: ver docs/VILLAGE_DESIGN.md
+    rect(25, 19, 29, 21, 'h'); g[21][26] = 'E'; g[12][23] = 'g'; g[21][20] = 'g';
     rect(30, 8, 32, 10, '.'); g[7][31] = 'T'; g[12][31] = '.'; g[12][30] = '.';
     return { id: 'world', w: W, h: H, t: g.map((r) => r.join('')), indoor: false };
   }
@@ -82,11 +84,16 @@
     grass: [64, 0], path: [32, 64], water: [32, 64],
     tree: [128, 1664, 64, 96], treeBig: [128, 1664, 64, 96],
   };
+  const SIGNS = [
+    { x: 23, y: 12, boards: ['▼ STATION', 'WINKEL ▶'] },
+    { x: 20, y: 21, boards: ['◀ THUIS', 'STATION ▶'] },
+  ];
   // Edificios de Outside.png (5x4 casillas = 160x128). x,y = esquina en el mundo (casillas); la puerta es la columna 2 de la fila baja.
   const BUILDINGS = [
     { x: 3, y: 14, src: [0, 5344, 160, 128] },    // casa del jugador (techo verde)
     { x: 14, y: 14, src: [0, 5472, 160, 128] },   // casa de la vecina (techo azul)
     { x: 30, y: 16, src: [96, 5856, 160, 128], sign: 'WINKEL' }, // supermercado (morado)
+    { x: 25, y: 19, src: [0, 5760, 160, 96], sign: 'STATION', signY: 0.95, noSmoke: true }, // estacion (cerrada)
   ];
   function grass(c, px, py, x, y) {
     if (blit(c, 'outside', SRC.grass[0], SRC.grass[1], 32, 32, px, py)) return;
@@ -127,7 +134,7 @@
       return;
     }
     // Exterior
-    if ('rhdSsD'.includes(ch) && img('outside')) { grass(c, px, py, x, y); return; } // el sprite del edificio se dibuja encima
+    if ('rhdSsDEg'.includes(ch) && img('outside')) { grass(c, px, py, x, y); return; } // el sprite del edificio se dibuja encima
     if (ch === 'p' && blit(c, 'dirt', SRC.path[0], SRC.path[1], 32, 32, px, py)) return;
     if (ch === 'p') {
       R(c, px, py, U, U, '#dcbf85');
@@ -176,7 +183,7 @@
       R(c, px, py, U, U, wall); R(c, px, py + 15, U, 1, 'rgba(0,0,0,.15)');
       if (at(0, 1) === (ch === 'h' ? 'h' : 's') && x % 2 === 1 && at(0, -1) !== 'd') { R(c, px + 3, py + 3, 10, 9, '#6b4a2a'); R(c, px + 4, py + 4, 8, 7, '#8fd0f0'); R(c, px + 7, py + 4, 2, 7, '#6b4a2a'); }
       if (ch === 's' && y === 17) R(c, px, py, U, 3, '#e8b84a');
-    } else if (ch === 'd') {
+    } else if (ch === 'd' || ch === 'E') {
       R(c, px, py, U, U, '#f1e3c3'); R(c, px + 3, py + 1, 10, 15, '#8b5a2b'); R(c, px + 4, py + 2, 8, 6, '#a56d36'); R(c, px + 10, py + 9, 2, 2, '#f2c94c');
     } else if (ch === 'D') {
       R(c, px, py, U, U, '#d3e6f3'); R(c, px + 1, py, 14, U, '#3b4a63'); R(c, px + 2, py + 1, 12, 15, '#9fd8f0'); R(c, px + 7, py + 1, 2, 15, '#3b4a63'); R(c, px + 3, py + 3, 3, 4, '#d6f0fb');
@@ -223,8 +230,17 @@
       if (!blit(c, 'outside', b.src[0], b.src[1], b.src[2], b.src[3], b.x * U, b.y * U)) continue;
       if (b.sign) {
         c.fillStyle = '#fff'; c.font = 'bold 8px sans-serif'; c.textAlign = 'center';
-        c.fillText(b.sign, (b.x + 2.5) * U, (b.y + 1.55) * U); c.textAlign = 'start';
+        c.fillText(b.sign, (b.x + 2.5) * U, (b.y + (b.signY || 1.55)) * U); c.textAlign = 'start';
       }
+    }
+    if (!m.indoor) for (const sg of SIGNS) {
+      const px0 = sg.x * U, py0 = sg.y * U;
+      R(c, px0 + 7, py0 - 10, 2, 24, '#8b5a2b'); R(c, px0 + 4, py0 + 12, 8, 3, 'rgba(0,0,0,.18)');
+      sg.boards.forEach((txt, i) => {
+        const bw = 34, bx = px0 + 8 - bw / 2, by = py0 - 12 + i * 10;
+        R(c, bx, by, bw, 9, '#8b5a2b'); R(c, bx + 1, by + 1, bw - 2, 7, '#f0d9a8');
+        c.fillStyle = '#4a2f12'; c.font = 'bold 5.5px sans-serif'; c.textAlign = 'center'; c.fillText(txt, px0 + 8, by + 6.6); c.textAlign = 'start';
+      });
     }
     // con imagen, los arboles se dibujan en cada fotograma (balanceo y orden de profundidad); sin ella, el respaldo procedural
     if (!img('outside')) for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.t[y][x] === 'T') drawBigTree(c, x, y);
@@ -427,6 +443,7 @@
       const [fdx, fdy] = DIRS[P.dir];
       for (const [dx, dy] of [[0, 0], [fdx, fdy], [0, -1], [0, 1], [-1, 0], [1, 0]]) {
         const x = P.x + dx, y = P.y + dy, ch = tileAt(m, x, y);
+        if (ch === 'E') list.push({ type: 'door', x, y, label: 'Station' });
         if (ch === 'K') list.push({ type: 'shelf', id: shelfAt(x), x, y, label: EA.SHELVES[shelfAt(x)].nl });
         if (ch === 'f' && S.chapter === 2 && S.step >= 10 && S.step <= 11) list.push({ type: 'flowers', x, y, label: 'Bloemen' });
       }
@@ -528,7 +545,7 @@
       // humo de las chimeneas y sombras de nubes (solo exterior)
       if (!m.indoor) {
         BUILDINGS.forEach((b, i) => {
-          if (b.sign) return;
+          if (b.sign || b.noSmoke) return;
           for (let j = 0; j < 3; j++) {
             const ph = (t * 0.3 + j / 3 + i * 0.17) % 1;
             const sx = b.x * TS + 136 + Math.sin(ph * 6 + i) * 4 + ph * 12 - cam.x, sy = b.y * TS + 16 - ph * 40 - cam.y;

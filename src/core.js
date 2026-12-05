@@ -13,7 +13,25 @@
     apple:   { id: 'apple',   nl: 'appel',      pl: 'appels',      en: 'apple',          price: 50,  shelf: 'fruit' },
     banana:  { id: 'banana',  nl: 'banaan',     pl: 'bananen',     en: 'banana',         price: 30,  shelf: 'fruit' },
     pear:    { id: 'pear',    nl: 'peer',       pl: 'peren',       en: 'pear',           price: 60,  shelf: 'fruit' },
+    egg:     { id: 'egg',     nl: 'ei',         pl: 'eieren',      en: 'egg',            price: 25,  shelf: 'dairy' },
+    croissant: { id: 'croissant', nl: 'croissant', pl: 'croissants', en: 'croissant',    price: 95,  shelf: 'bread' },
+    lemon:   { id: 'lemon',   nl: 'citroen',    pl: 'citroenen',   en: 'lemon',          price: 40,  shelf: 'fruit' },
     tas:     { id: 'tas',     nl: 'tas',        pl: 'tassen',      en: "ranger's bag",   price: 0,   shelf: null },
+  };
+  // Frase graciosa de cada producto (se ve al seleccionarlo en el estante). Nivel A1-A2. Los chistes recurrentes: el tren y Pikachu.
+  EA.FUN = {
+    milk:    { nl: 'Vers van de koe. Of van een heel aardige koe.', en: 'Fresh from the cow. Or from a very nice cow.' },
+    yoghurt: { nl: 'Melk met een goede opleiding.', en: 'Milk with a good education.' },
+    cheese:  { nl: 'Oude kaas. Ouder dan de trein!', en: 'Old cheese. Older than the train!' },
+    egg:     { nl: 'Een ei. Wat was er eerst: de kip of dit ei?', en: 'An egg. What came first: the chicken or this egg?' },
+    brown:   { nl: 'Bruinbrood. Gezond én lekker, zegt mama.', en: 'Brown bread. Healthy and tasty, says Mom.' },
+    white:   { nl: 'Witbrood. Zacht als een wolk.', en: 'White bread. Soft as a cloud.' },
+    bun:     { nl: 'Een krentenbol. Tel de rozijnen maar niet.', en: 'A raisin bun. Do not bother counting the raisins.' },
+    croissant: { nl: 'Een croissant. Frans, maar hier ook populair.', en: 'A croissant. French, but popular here too.' },
+    apple:   { nl: 'Een appel. Pikachu wordt er blij van.', en: 'An apple. It makes Pikachu happy.' },
+    banana:  { nl: 'Een banaan. Pas op voor de schil!', en: 'A banana. Watch out for the peel!' },
+    pear:    { nl: 'Een peer. Hij kijkt je een beetje boos aan.', en: 'A pear. He is looking at you a bit angrily.' },
+    lemon:   { nl: 'Een citroen. Niet in je mond stoppen!', en: 'A lemon. Do not put it in your mouth!' },
   };
   EA.SHELVES = {
     dairy: { nl: 'Zuivel', en: 'Dairy' },
@@ -78,5 +96,12 @@
   EA.scenes = {};
   data.scenes.forEach((s) => (EA.scenes[s.id] = s));
   EA.ambient = data.ambient;
-  EA.ambientLine = (character, when) => EA.ambient.find((a) => a.character === character && a.when === when);
+  // Si hay varias frases para el mismo personaje y momento, rotan en orden (asi no se repite siempre la misma).
+  const ambTurn = {};
+  EA.ambientLine = (character, when) => {
+    const m = EA.ambient.filter((a) => a.character === character && a.when === when);
+    if (!m.length) return undefined;
+    const k = character + '|' + when; const i = ambTurn[k] || 0; ambTurn[k] = i + 1;
+    return m[i % m.length];
+  };
 })();

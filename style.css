@@ -117,3 +117,5 @@ button { font: inherit; cursor: pointer; }
 .shelfview .pk-card.sel { background: rgba(255, 225, 138, .65); box-shadow: 0 6px 0 #7b5128, 0 0 0 3px var(--amber); }
 .shelfview .pk-card.sel .pic canvas { animation: pkbob .5s ease-in-out infinite alternate; }
 @keyframes pkbob { to { transform: translateY(-4px); } }
+.pk-fun { margin-top: 10px; min-height: 40px; font-size: 14px; color: #4b4560; font-style: italic; text-align: center; }
+.pk-fun em { display: block; font-size: 12px; color: #6b6280; font-style: normal; margin-top: 2px; }
