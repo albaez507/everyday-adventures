@@ -194,3 +194,18 @@ body.touch #touchpad { display: flex; justify-content: space-between; align-item
   #menusheet button { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 6px; padding: 8px 10px; font-weight: 700; font-size: 15px; color: var(--ink); }
   #menusheet button:active { background: var(--amber); }
 }
+
+/* ajuste fino (telefono real): el mando no debe tapar la franja de estado */
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) {
+  #app { padding-bottom: calc(148px + env(safe-area-inset-bottom)); }
+  #touchpad { padding: 2px 10px calc(6px + env(safe-area-inset-bottom)); }
+  #touchpad .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); gap: 3px; }
+  #touchpad .abtns .sm { display: none; }
+  #touchpad .abtns .big { width: 76px; height: 76px; margin-bottom: 24px; }
+  #stage { width: min(100%, calc((100dvh - 400px) * 4 / 3)); align-self: center; }
+  #main { align-items: stretch; }
+  #stage { margin: 0 auto; }
+}
+
+/* telefono: mientras hablas, la franja de estado cede su sitio a la conversacion */
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) { body.talking #side { display: none; } }

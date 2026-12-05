@@ -47,6 +47,7 @@
       EA.World.render(ctx, time);
       hint();
     }
+    document.body.classList.toggle('talking', !!EA.Dialogue.active);
     EA.UI.drawPortrait(time);
     EA.Audio.set(EA.Battle.active ? 'battle' : started && EA.World.mapId === 'shop' ? 'shop' : 'village');
     EA.Audio.tick(dt);
