@@ -133,7 +133,7 @@
     const el = $('learn');
     if (UI.learnOpen) { el.hidden = true; UI.learnOpen = false; return; }
     const s = EA.Learn.summary();
-    const names = { c1_01: 'Mama · list', c1_02: 'Milk', c1_03: 'Bread', c1_04: 'Fruit', c1_05: 'Checkout', c1_06: 'Pikachu eats', c1_07: 'Ranger asks', c1_08: 'Find the bag', c1_09: 'Return the bag', c1_10: 'Back home', c2_01: 'Pikachu is gone', c2_02: 'Neighbor', c2_03: 'Reunion', c2_04: 'Back with Mom', b1_01: 'Practice battle', ambient: 'Ambient lines' };
+    const names = { c1_01: 'Mama · list', c1_02: 'Milk', c1_03: 'Bread', c1_04: 'Fruit', c1_05: 'Checkout', c1_06: 'Pikachu eats', c1_07: 'Ranger asks', c1_08: 'Find the bag', c1_09: 'Return the bag', c1_10: 'Back home', c2_01: 'Pikachu is gone', c2_02: 'Neighbor', c2_03: 'Reunion', c2_04: 'Back with Mom', b1_01: 'Practice battle', c3_01: 'Mama · buns', c3_02: 'At the bakery', c3_03: 'Buns for Mom', b3_01: 'Baker battle', w1_01: 'Wild battle', ambient: 'Ambient lines' };
     const rows = Object.entries(s.scenes).map(([id, r]) => `<tr><td>${names[id] || id}</td><td>${r.done}</td><td>${r.ok}</td><td>${r.wrong}</td><td>${r.repairs}</td><td>${r.help}/${r.vocab}</td></tr>`).join('') || '<tr><td colspan="6">Nothing recorded yet. Play a little!</td></tr>';
     el.innerHTML = `<div class="learn-box"><div class="pk-head"><h2>Progress</h2><button class="mini" data-act="x">Esc · Close</button></div>
       <div class="learn-grid">

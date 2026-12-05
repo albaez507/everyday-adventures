@@ -17,14 +17,17 @@
 
   // ---------- Mapas ----------
   function buildWorld() {
-    const W = 40, H = 30;
+    const W = 40, H = 32;
     const g = Array.from({ length: H }, () => new Array(W).fill('.'));
     const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y][x] = c; };
     const house = (x0, y0, x1, y1, doorX) => { rect(x0, y0, x1, y0 + 1, 'r'); rect(x0, y0 + 2, x1, y1, 'h'); g[y1][doorX] = 'd'; };
     rect(0, 0, W - 1, 0, 't'); rect(0, H - 1, W - 1, H - 1, 't'); rect(0, 0, 0, H - 1, 't'); rect(W - 1, 0, W - 1, H - 1, 't');
     rect(16, 4, 28, 10, 'w'); [[16, 4], [28, 4], [16, 10], [28, 10]].forEach(([x, y]) => (g[y][x] = '.'));
-    rect(10, 11, 31, 11, 'p'); rect(21, 11, 22, 23, 'p'); rect(11, 22, 35, 23, 'p'); rect(32, 20, 32, 21, 'p');
+    rect(10, 11, 31, 11, 'p'); rect(21, 11, 22, 28, 'p'); rect(12, 28, 36, 28, 'p'); rect(11, 22, 35, 23, 'p'); rect(32, 20, 32, 21, 'p');
     rect(10, 4, 14, 9, 'f');
+    rect(24, 24, 36, 27, 'G'); // hierba alta: aqui aparecen Pokemon salvajes (cap. 2 en adelante)
+    house(13, 24, 17, 27, 15); // panaderia (cap. 3), puerta al sur
+    g[25][20] = 'g';
     // jardin vallado
     rect(2, 13, 11, 13, '='); rect(2, 26, 11, 26, '='); rect(2, 13, 2, 26, '='); rect(11, 13, 11, 26, '=');
     g[22][11] = 'p'; g[23][11] = 'p';
@@ -87,6 +90,7 @@
   const SIGNS = [
     { x: 23, y: 12, boards: ['▼ STATION', 'WINKEL ▶'] },
     { x: 20, y: 21, boards: ['◀ THUIS', 'STATION ▶'] },
+    { x: 20, y: 25, boards: ['◀ BAKKERIJ', 'HOGE GRAS ▶'] },
   ];
   // Edificios de Outside.png (5x4 casillas = 160x128). x,y = esquina en el mundo (casillas); la puerta es la columna 2 de la fila baja.
   const BUILDINGS = [
@@ -94,6 +98,7 @@
     { x: 14, y: 14, src: [0, 5472, 160, 128] },   // casa de la vecina (techo azul)
     { x: 30, y: 16, src: [96, 5856, 160, 128], sign: 'WINKEL' }, // supermercado (morado)
     { x: 25, y: 19, src: [0, 5760, 160, 96], sign: 'STATION', signY: 0.95, noSmoke: true }, // estacion (cerrada)
+    { x: 13, y: 24, src: [0, 5600, 160, 128], sign: 'BAKKERIJ', signY: 1.7, noSmoke: true }, // panaderia (cap. 3)
   ];
   function grass(c, px, py, x, y) {
     if (blit(c, 'outside', SRC.grass[0], SRC.grass[1], 32, 32, px, py)) return;
@@ -173,6 +178,12 @@
       for (let i = 0; i < 4; i++) {
         const fx = px + 1 + ((hash(x, y, 30 + i) * 12) | 0), fy = py + 1 + ((hash(x, y, 40 + i) * 12) | 0);
         R(c, fx, fy + 1, 1, 2, '#3f8f3a'); R(c, fx - 1, fy, 3, 1, cols[(i + x + y) % 4]); R(c, fx, fy - 1, 1, 3, cols[(i + x + y) % 4]); R(c, fx, fy, 1, 1, '#ffeb99');
+      }
+    } else if (ch === 'G') {
+      R(c, px, py, U, U, 'rgba(36,105,48,.38)');
+      for (let i = 0; i < 5; i++) {
+        const bx = px + 2 + ((hash(x, y, 50 + i) * 11) | 0), by = py + 2 + ((hash(x, y, 60 + i) * 9) | 0);
+        R(c, bx, by + 1, 1, 4, '#2c7a3a'); R(c, bx - 1, by + 2, 1, 3, '#2c7a3a'); R(c, bx + 1, by + 2, 1, 3, '#2c7a3a'); R(c, bx, by, 1, 2, '#62bd6a');
       }
     } else if (ch === 'r' || ch === 'S') {
       const col = ch === 'r' ? '#c0392b' : '#2e86c1', dk = ch === 'r' ? '#a02d22' : '#256e9f';
@@ -286,6 +297,7 @@
     { id: 'neighbor', name: 'Buurvrouw', map: 'world', x: 16, y: 18, dir: 'down', wander: { x0: 15, y0: 18, x1: 18, y1: 19 }, look: true, pal: { hair: '#c9c9d4', shirt: '#6fcf97', pants: '#4a4a6a', bun: true } },
     { id: 'ranger', name: 'Boswachter', map: 'world', x: 31, y: 12, dir: 'left', look: true, pal: { hair: '#5b3a1e', shirt: '#3f7d4e', pants: '#5a4630', hat: '#2f6a3d' } },
     { id: 'employee', name: 'Winkelmedewerker', map: 'shop', x: 6, y: 7, dir: 'down', pal: { hair: '#2b2b3a', shirt: '#3b7dd8', pants: '#33415c', apron: '#ffffff' }, wander: { x0: 4, y0: 5, x1: 10, y1: 8 } },
+    { id: 'baker', name: 'Bakker', map: 'world', x: 14, y: 28, dir: 'right', look: true, pal: { hair: '#8a6a3b', shirt: '#ffffff', pants: '#33415c', apron: '#ffffff' } },
     { id: 'cashier', name: 'Kassamedewerker', map: 'shop', x: 14, y: 8, dir: 'down', look: true, pal: { hair: '#8a3b1e', shirt: '#e0a526', pants: '#33415c' } },
   ];
   const P = (EA.P = { x: 6, y: 19, dir: 'up', mv: null, frame: 0, anim: 0 });
@@ -326,6 +338,8 @@
     TS, VW, VH, DIRS, MAPS, BAG_POS, FLOWERS_SPOT,
     get mapId() { return mapId; },
     shelfAt,
+    // zona de musica segun donde esta el jugador
+    zone() { if (tileAt(MAPS.world, P.x, P.y) === 'G') return 'grass'; if (P.y <= 10) return 'forest'; if (P.y >= 24) return 'south'; return 'village'; },
     isBusy: () => !!fade,
     invalidate() { for (const k of Object.keys(cache)) delete cache[k]; },
 
@@ -379,6 +393,7 @@
         const ch = tileAt(curMap(), P.x, P.y);
         if (ch === 'D') { World.transition('shop', 10, 13, 'up'); return; }
         if (ch === 'X') { World.transition('world', 32, 20, 'down'); return; }
+        if (ch === 'G' && EA.Quest && EA.Quest.wildStep) EA.Quest.wildStep();
       }
       if (!P.mv && canMove && keys.length) {
         const k = keys[keys.length - 1];

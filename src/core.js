@@ -54,7 +54,10 @@
     11: { nl: 'Vraag het aan de buurvrouw.', en: 'Ask the neighbor.' },
     12: { nl: 'Zoek Pikachu bij de bloemen.', en: 'Look for Pikachu by the flowers.' },
     13: { nl: 'Breng Pikachu naar huis.', en: 'Take Pikachu home.' },
-    14: { nl: 'Loop lekker rond in het dorp.', en: 'Enjoy walking around the village.' },
+    14: { nl: 'Loop rond in het dorp of praat met mama.', en: 'Walk around the village or talk to Mom.' },
+    15: { nl: 'Koop twee krentenbollen bij de bakkerij.', en: 'Buy two currant buns at the bakery.' },
+    16: { nl: 'Breng de broodjes naar mama.', en: 'Bring the buns to Mom.' },
+    17: { nl: 'Hoofdstuk 3 klaar! Probeer het hoge gras of vecht met de bakker.', en: 'Chapter 3 done! Try the tall grass or battle the baker.' },
   };
 
   EA.newState = () => ({
@@ -87,7 +90,7 @@
   EA.clock = () => {
     const S = EA.S;
     let m = S.chapter === 1 ? 9 * 60 + Math.min(S.step, 9) * 11 : 8 * 60 + 30 + Math.max(0, Math.min(S.step - 10, 4)) * 9;
-    if (S.step >= 14) m = 11 * 60;
+    if (S.step >= 14) m = 11 * 60 + (S.step === 15 ? 20 : S.step === 16 ? 40 : S.step >= 17 ? 55 : 0);
     return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   };
 

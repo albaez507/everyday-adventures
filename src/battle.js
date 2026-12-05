@@ -15,11 +15,22 @@
     growl: { nl: 'Grauw', en: 'Growl', type: 'normaal', power: 0, pp: 20, effect: 'growl', call: { nl: 'Maak hem bang! Grauw!', en: 'Scare him! Growl!' } },
   };
   const MOVE_IDS = ['thundershock', 'quick', 'tail', 'growl'];
-  const ENEMY_MOVES = [
-    { nl: 'Bubbel', power: 30 },
-    { nl: 'Botsing', power: 25 },
-    { nl: 'speelt met zijn staart', power: 0 },
-  ];
+  // Rivales. weak = el Impactrueno les hace doble dano. Nombres de ataques en neerlandes sencillo (A1-A2).
+  const ENEMIES = {
+    marill: { name: 'Marill', sprite: 'MARILL_front', lv: 5, hp: 60, weak: { nl: 'Water houdt niet van stroom.', en: 'Water does not like electricity.' },
+      moves: [{ nl: 'Bubbel', power: 30, fx: 'bubble' }, { nl: 'Botsing', power: 25 }, { nl: 'speelt met zijn staart', power: 0 }] },
+    rattata: { name: 'Rattata', sprite: 'RATTATA_front', lv: 3, hp: 36,
+      moves: [{ nl: 'Botsing', power: 25 }, { nl: 'Snelle aanval', power: 25 }, { nl: 'knabbelt op iets', power: 0 }] },
+    pidgey: { name: 'Pidgey', sprite: 'PIDGEY_front', lv: 3, hp: 38, weak: { nl: 'Vogels houden niet van stroom.', en: 'Birds do not like electricity.' },
+      moves: [{ nl: 'Windstoot', power: 28 }, { nl: 'Botsing', power: 22 }, { nl: 'slaat met zijn vleugels', power: 0 }] },
+    caterpie: { name: 'Caterpie', sprite: 'CATERPIE_front', lv: 2, hp: 30,
+      moves: [{ nl: 'Botsing', power: 20 }, { nl: 'Spinrag', power: 0 }, { nl: 'kruipt rond', power: 0 }] },
+    oddish: { name: 'Oddish', sprite: 'ODDISH_front', lv: 4, hp: 36,
+      moves: [{ nl: 'Absorberen', power: 26 }, { nl: 'Botsing', power: 22 }, { nl: 'wiegt heen en weer', power: 0 }] },
+    zigzagoon: { name: 'Zigzagoon', sprite: 'ZIGZAGOON_front', lv: 3, hp: 40,
+      moves: [{ nl: 'Botsing', power: 25 }, { nl: 'Kopstoot', power: 30 }, { nl: 'rent in cirkels', power: 0 }] },
+  };
+  const WILD = ['rattata', 'pidgey', 'caterpie', 'oddish', 'zigzagoon'];
   const MENU = [
     { id: 'fight', nl: 'Vechten', en: 'Fight' },
     { id: 'bag', nl: 'Tas', en: 'Bag' },
@@ -31,27 +42,38 @@
   let loaded = false;
   function loadImages() {
     if (loaded) return; loaded = true;
-    [['bg', 'field_bg'], ['base0', 'field_base0'], ['base1', 'field_base1'], ['enemy', 'MARILL_front'], ['pika', 'PIKACHU_back']].forEach(([k, f]) => {
+    [['bg', 'field_bg'], ['base0', 'field_base0'], ['base1', 'field_base1'], ['pika', 'PIKACHU_back']].forEach(([k, f]) => {
       const im = new Image(); im.onload = () => { imgs[k] = im; }; im.src = BASE + f + '.png';
     });
   }
 
   let B = null, raf = 0;
+  const pickWild = () => WILD[(Math.random() * WILD.length) | 0];
   const Battle = (EA.Battle = {
     get active() { return !!B; },
-    start() {
+    get wild() { return !!B && B.wild; },
+    pickWild() { return pickWild(); },
+    ENEMIES,
+    // opts: { enemy, kind: 'trainer'|'wild', scene, trainer, intro: [...], win: {nl,en}, lose: {nl,en} }
+    start(opts) {
       loadImages();
       const S = EA.S;
+      const o = Object.assign({ enemy: 'marill', kind: 'trainer', scene: SCENE, trainer: 'Boswachter', intro: null,
+        win: { nl: 'Goed gedaan! Jullie zijn een sterk team.', en: 'Well done! You two are a strong team.' },
+        lose: { nl: 'Niet erg. Rust maar even uit en probeer het later opnieuw.', en: 'No problem. Rest a little and try again later.' } }, opts || {});
+      const E = ENEMIES[o.enemy];
+      const eimg = new Image(); eimg.src = BASE + E.sprite + '.png';
       B = {
+        opts: o, wild: o.kind === 'wild', scene: o.scene, coachName: o.kind === 'wild' ? 'Tip' : o.trainer,
         phase: 'msg', queue: [], after: null, sel: 0, gloss: false, glossUsed: false, turn: 0,
         pk: { name: 'Pikachu', lv: 5, hp: 40, max: 40, shown: 40, pp: { thundershock: 30, quick: 30, tail: 20, growl: 20 } },
-        en: { name: 'Marill', lv: 5, hp: 60, max: 60, shown: 60 },
+        en: { name: E.name, lv: E.lv, hp: E.hp, max: E.hp, shown: E.hp, data: E, img: eimg },
         enemyDefDown: false, enemyAtkDown: false, call: null, shake: { pk: 0, en: 0 }, t0: performance.now(),
         wins: S.seen.battleWins || 0, fx: [], nums: [], blink: null, intro: 0, heard: 0, played: 0, typing: null,
       };
       EA.World.clearKeys();
       $('battle').hidden = false;
-      say(['De boswachter wil een oefengevecht!', 'Marill springt tevoorschijn!', 'Ga, Pikachu!'], () => startTurn());
+      say(o.intro || (o.kind === 'wild' ? [`Een wilde ${E.name} verschijnt!`, 'Ga, Pikachu!'] : [`${o.trainer === 'Boswachter' ? 'De boswachter' : 'De ' + o.trainer.toLowerCase()} wil een oefengevecht!`, `${E.name} springt tevoorschijn!`, 'Ga, Pikachu!']), () => startTurn());
       cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     },
     close() {
@@ -133,7 +155,8 @@
       const pool = ['thundershock', 'thundershock', 'quick', 'quick', 'tail', 'growl'].filter((m) => !(m === 'tail' && B.enemyDefDown) && !(m === 'growl' && B.enemyAtkDown) && B.pk.pp[m] > 0);
       id = pool[(Math.random() * pool.length) | 0] || 'quick';
     }
-    return { id, nl: MOVES[id].call.nl, en: MOVES[id].call.en, hint: B.turn === 0 ? MOVES[id].hint : null };
+    const weak = B.en.data.weak;
+    return { id, nl: MOVES[id].call.nl, en: MOVES[id].call.en, hint: B.turn === 0 && id === 'thundershock' && weak ? weak : null };
   }
   function startTurn() {
     B.call = pickCall(); B.glossUsed = false; B.gloss = false; B.phase = 'menu'; B.sel = 0; render();
@@ -161,13 +184,14 @@
     B.phase = 'msg';
     const matched = a.kind === 'move' ? a.id === B.call.id : a.kind === 'apple' ? B.call.id === 'bag' : false;
     if (a.kind === 'move' || a.kind === 'apple') { B.played++; if (matched) B.heard++; }
-    if (matched) EA.Learn.log('action_ok', { scene: SCENE, item: 'battle-call', qty: 1, helped: B.glossUsed });
+    if (matched) EA.Learn.log('action_ok', { scene: B.scene, item: 'battle-call', qty: 1, helped: B.glossUsed });
     if (a.kind === 'run') {
-      steps.push('Je kunt niet vluchten bij een oefengevecht!', 'De boswachter lacht: "Probeer het maar, hoor!"');
+      if (B.wild) { steps.push('Je rent weg met Pikachu!'); return say(steps, () => Battle.close()); }
+      steps.push('Je kunt niet vluchten bij een oefengevecht!', `${B.opts.trainer} lacht: "Probeer het maar, hoor!"`);
       return run(steps, true);
     }
     if (a.kind === 'pet') {
-      steps.push({ t: 'Pikachu wordt geaaid. Hij is blij!', fx: 'pet' }, 'Marill kijkt toe en wacht beleefd.');
+      steps.push({ t: 'Pikachu wordt geaaid. Hij is blij!', fx: 'pet' }, `${B.en.name} kijkt toe en wacht beleefd.`);
       return run(steps, true);
     }
     if (a.kind === 'apple') {
@@ -180,18 +204,18 @@
     const m = MOVES[a.id]; B.pk.pp[a.id]--;
     const fxName = a.id === 'thundershock' ? 'bolt' : a.id === 'quick' ? 'quick' : a.id === 'tail' ? 'tail' : 'growl';
     if (m.power > 0) {
-      let mult = a.id === 'thundershock' ? 2 : 1;
+      let mult = a.id === 'thundershock' && B.en.data.weak ? 2 : 1;
       let dmg = Math.round(m.power * 0.45 * mult * rnd() * (B.enemyDefDown ? 1.3 : 1) * (matched ? 1.3 : 1));
       steps.push({ t: `Pikachu gebruikt ${m.nl}!`, fx: fxName, hit: { who: 'en', dmg, at: a.id === 'bolt' || a.id === 'thundershock' ? 380 : 330 } });
       if (mult > 1) steps.push('Het is zeer effectief!');
       if (matched) steps.push('Goed geluisterd! Extra kracht!');
     } else if (m.effect === 'tail') {
       steps.push({ t: `Pikachu gebruikt ${m.nl}!`, fx: fxName });
-      B.enemyDefDown = true; steps.push('De verdediging van Marill daalt!');
+      B.enemyDefDown = true; steps.push(`De verdediging van ${B.en.name} daalt!`);
       if (matched) steps.push('Goed geluisterd!');
     } else if (m.effect === 'growl') {
       steps.push({ t: `Pikachu gebruikt ${m.nl}!`, fx: fxName });
-      B.enemyAtkDown = true; steps.push('De aanval van Marill daalt!');
+      B.enemyAtkDown = true; steps.push(`De aanval van ${B.en.name} daalt!`);
       if (matched) steps.push('Goed geluisterd!');
     }
     run(steps, true);
@@ -202,12 +226,12 @@
     const afterPlayer = () => {
       if (B.en.hp <= 0) return endBattle(true);
       if (!enemyTurn) return startTurn();
-      const mv = ENEMY_MOVES[(Math.random() * ENEMY_MOVES.length) | 0];
+      const mvs = B.en.data.moves, mv = mvs[(Math.random() * mvs.length) | 0];
       const es = [];
-      if (mv.power === 0) es.push('Marill speelt met zijn staart. Hij doet niets.');
+      if (mv.power === 0) es.push(`${B.en.name} ${mv.nl}. Hij doet niets.`);
       else {
         const dmg = Math.round(mv.power * 0.45 * rnd() * (B.enemyAtkDown ? 0.75 : 1));
-        es.push({ t: `Marill gebruikt ${mv.nl}!`, fx: mv.nl === 'Bubbel' ? 'bubble' : 'tackle', hit: { who: 'pk', dmg, at: 420 } });
+        es.push({ t: `${B.en.name} gebruikt ${mv.nl}!`, fx: mv.fx || 'tackle', hit: { who: 'pk', dmg, at: 420 } });
       }
       say(es, () => { B.turn++; if (B.pk.hp <= 0) endBattle(false); else startTurn(); });
     };
@@ -217,15 +241,18 @@
   function endBattle(won) {
     const S = EA.S, lines = [];
     if (won) {
-      lines.push({ t: 'Marill is uitgeput!', fx: 'faintEn' }, 'Pikachu wint het oefengevecht!');
+      lines.push({ t: `${B.en.name} is uitgeput!`, fx: 'faintEn' }, B.wild ? `Pikachu wint van de wilde ${B.en.name}!` : 'Pikachu wint het oefengevecht!');
       S.seen.battleWins = (S.seen.battleWins || 0) + 1;
       if (S.seen.battleWins === 1) { S.bond += 1; lines.push('Vriendschap +1. Pikachu is trots!'); }
-    } else lines.push({ t: 'Pikachu is moe...', fx: 'faintPk' }, 'Geen zorgen, het was maar oefenen. Probeer het nog eens!');
+    } else lines.push({ t: 'Pikachu is moe...', fx: 'faintPk' }, B.wild ? 'Pikachu rust even uit. Niet erg!' : 'Geen zorgen, het was maar oefenen. Probeer het nog eens!');
     if (B.played > 0) lines.push(`Goed geluisterd: ${B.heard} van ${B.played} beurten!`);
-    EA.Learn.log('battle_end', { scene: SCENE, won });
+    EA.Learn.log('battle_end', { scene: B.scene, won });
+    const o = B.opts, wild = B.wild;
     say(lines, () => {
       Battle.close();
-      EA.Dialogue.say('Boswachter', won ? 'Goed gedaan! Jullie zijn een sterk team.' : 'Niet erg. Rust maar even uit en probeer het later opnieuw.', won ? 'Well done! You two are a strong team.' : 'No problem. Rest a little and try again later.');
+      if (wild) { EA.UI.toast(won ? 'Goed gedaan, Pikachu!' : 'Pikachu rust even uit'); return; }
+      const r = won ? o.win : o.lose;
+      EA.Dialogue.say(o.trainer, r.nl, r.en);
     });
   }
 
@@ -275,7 +302,7 @@
     const sh = (k) => (B.shake[k] > 0 ? Math.sin(t * 60) * 6 : 0);
     if (fe && fe.t > fe.dur) ealpha = 0; if (fp && fp.t > fp.dur) palpha = 0;
     // enemigo
-    if (imgs.enemy) { c.save(); c.globalAlpha = ealpha * bl('en'); c.drawImage(imgs.enemy, 400 + sh('en') + ex + slide * 360, 62 + ey + Math.sin(t * 2) * 3, 192, 192); c.restore(); }
+    if (B.en.img && B.en.img.complete && B.en.img.naturalWidth) { c.save(); c.globalAlpha = ealpha * bl('en'); c.drawImage(B.en.img, 400 + sh('en') + ex + slide * 360, 62 + ey + Math.sin(t * 2) * 3, 192, 192); c.restore(); }
     // jugador
     if (imgs.pika) {
       c.save(); c.globalAlpha = palpha * bl('pk');
@@ -342,7 +369,7 @@
       return;
     }
     el.onclick = null;
-    const coach = B.call ? `<div class="bt-coach"><b>Boswachter:</b> «${B.call.nl}»${B.call.hint ? ` <i>${B.call.hint.nl}</i>` : ''}${g ? `<em>${B.call.en}${B.call.hint ? ' · ' + B.call.hint.en : ''}</em>` : ''}</div>` : '';
+    const coach = B.call ? `<div class="bt-coach"><b>${B.coachName}:</b> «${B.call.nl}»${B.call.hint ? ` <i>${B.call.hint.nl}</i>` : ''}${g ? `<em>${B.call.en}${B.call.hint ? ' · ' + B.call.hint.en : ''}</em>` : ''}</div>` : '';
     let opts = '';
     if (B.phase === 'menu') {
       opts = MENU.map((o, i) => `<button class="${i === B.sel ? 'sel' : ''}" data-i="${i}">${o.nl}${g ? `<em>${o.en}</em>` : ''}</button>`).join('');

@@ -27,7 +27,7 @@ Descargados el 2026-12-05 con permiso del autor del proyecto. Aun no se usan en 
 | Carpeta | Fuente | Licencia | Notas |
 |---|---|---|---|
 | `items/lucapixel-food/` | https://lucapixel.itch.io/free-food-pixel-art-45-icons | CC0 1.0 | Iconos de comida 16x16 de LucaPixel (atribucion no obligatoria). **En uso**: manzana, platano, pera, queso, pan, panecillo, huevo, croissant y limon en la vista de estante (`src/sprites.js`). Leche y yogur siguen procedurales. |
-| `audio/hydrogene-16bit/` | https://hydrogene.itch.io/high-quality-16-bit-music (pack "28 High Quality 16-bit RPG Music", zip en la carpeta Descargas del autor) | Segun su readme, creditos no obligatorios; sin modificar | Autor: HydroGene. **En uso** (`src/audio.js`): 04 Peaceful Village -> `peaceful-village.ogg` (pueblo), 02 Lively City -> `lively-city.ogg` (tienda), 01 Battle Theme I -> `battle-1-intro.ogg` + `battle-1-loop.ogg` (combate). Las canciones personales de la carpeta `Musica` no se usaron. |
+| `audio/hydrogene-16bit/` | https://hydrogene.itch.io/high-quality-16-bit-music (pack "28 High Quality 16-bit RPG Music", zip en la carpeta Descargas del autor) | Segun su readme, creditos no obligatorios; sin modificar | Autor: HydroGene. **En uso** (`src/audio.js`): 04 Peaceful Village -> `peaceful-village.ogg` (pueblo), 02 Lively City -> `lively-city.ogg` (tienda), 01 Battle Theme I -> `battle-1-intro.ogg` + `battle-1-loop.ogg` (combate). Las canciones personales de la carpeta `Musica` no se usaron. Tambien en uso (mismo pack): 05 Long Journey -> `long-journey.ogg` (titulo), 07 Spirits Forest intro/loop -> `spirits-forest-*.ogg` (lago y bosque), 08 Wood Forest Town -> `wood-forest-town.ogg` (panaderia y camino sur), 09 Battle Theme II intro/loop -> `battle-2-*.ogg` (combate salvaje), 12 Goofy Monster -> `goofy-monster.ogg` (hierba alta). |
 | `tilesets/carbonova-supermarket/` | https://carbonova.itch.io/supermarket-tileset (antes blockydk.itch.io) | CC BY | "Super Market 2D Tileset" de Carbonova. **Requiere atribucion** a Carbonova si se usa. Incluye 4 clientes y 1 empleado. |
 
 ### En `vendor/` (referencia local, ignorada por git)
@@ -61,3 +61,8 @@ comunidad de Essentials: **solo uso privado, no publicar ni distribuir el juego 
 ### Pendiente / no descargado
 
 - Shop Pack de CaptainSkolot: es de pago (2,49 USD en oferta), no gratis como indico mi busqueda. No comprado.
+
+
+### Sprites de Pokemon salvajes (solo uso privado)
+
+`assets/essentials/battle/{RATTATA,PIDGEY,CATERPIE,ODDISH,ZIGZAGOON}_front.png`, copiados sin cambios de `vendor/Pokemon-Godot-Essentials/assets/graphics/pokemon/front/`. Material de Nintendo/Pokemon Essentials: **uso privado, no publicar**. El panadero usa `characters/NPC 09.png` (ya registrado arriba) y la panaderia el edificio de `tilesets/Outside.png` (y=5600).

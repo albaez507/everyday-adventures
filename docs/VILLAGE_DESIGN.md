@@ -45,7 +45,8 @@ y=0  ARBOLES (borde)
 | Campo de flores | Hecho | (10-14, 4-9) | Resolucion del misterio de Pikachu (mariposa) | bloemen, vlinder |
 | **Station** | **Nuevo (cerrado)** | (25-29, 19-21) | Chiste del tren; ancla para expansion | trein, station, perron |
 | Carteles direccionales | **Nuevo** | cruce (21-22, 12) y (21-22, 22) | Orientacion y lectura de palabras reales | links, rechts, rechtdoor |
-| Bakkerij | Futuro | sur del camino principal | Cap. 3: pedir pan caliente, horarios, numeros | open/dicht, ik wil graag |
+| Bakkerij | **Hecho (cap. 3)** | (13-17, 24-27), puerta (15,27); camino sur y=28 | Cap. 3: pedir pan caliente, horarios, numeros | open tot twaalf uur, twee, alstublieft |
+| Hoog gras | **Hecho (extension)** | (24-36, 24-27) | Pokemon salvajes (15 % tras 4 pasos, desde el final del cap. 2) | wilde, vluchten |
 | Basisschool | Futuro | oeste del pueblo | Palabras de clase, hacer amigos | leren, klas, vriend |
 | Bibliotheek | Futuro | junto a la escuela | Leer carteles y libros en NL, vocabulario de lectura | boek, lenen, stil |
 | Kerk + plein | Futuro | centro-sur | Plaza con mercado: precios, cantidades | markt, kopen, verkopen |

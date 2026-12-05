@@ -202,7 +202,6 @@ body.touch #touchpad { display: flex; justify-content: space-between; align-item
   #touchpad .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); gap: 3px; }
   #touchpad .abtns .sm { display: none; }
   #touchpad .abtns .big { width: 76px; height: 76px; margin-bottom: 24px; }
-  #stage { width: min(100%, calc((100dvh - 400px) * 4 / 3)); align-self: center; }
   #main { align-items: stretch; }
   #stage { margin: 0 auto; }
 }

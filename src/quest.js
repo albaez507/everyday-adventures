@@ -24,6 +24,10 @@
         if (ch === 2 && st === 10) return scene('c2_01');
         if (ch === 2 && (st === 11 || st === 12)) return amb('mama', 'c2 searching', 'Mama');
         if (ch === 2 && st === 13) return scene('c2_04');
+        if (ch === 2 && st === 14) return scene('c3_01');
+        if (ch === 3 && st === 15) return amb('mama', 'c3 buns', 'Mama');
+        if (ch === 3 && st === 16) return scene('c3_03');
+        if (ch === 3) return amb('mama', 'after chapter 3', 'Mama');
         return amb('mama', 'after chapter 2', 'Mama');
       case 'employee':
         if (st === 1 && ch === 1) return scene('c1_02', { shelf: 'dairy' });
@@ -38,6 +42,11 @@
         if (ch === 1 && st === 8) return scene('c1_09');
         if (ch === 1 && st <= 5) return amb('ranger', 'before c1 bag quest', 'Boswachter');
         return scene('b1_01');
+      case 'baker':
+        if (ch === 3 && st === 15) return scene('c3_02');
+        if (ch === 3 && st === 16) return amb('baker', 'c3 after buying', 'Bakker');
+        if (ch === 3) return scene('b3_01');
+        return amb('baker', 'before chapter 3', 'Bakker');
       case 'neighbor':
         if (ch === 2 && st === 11) return scene('c2_02');
         if (ch === 2 && (st === 12 || st === 13)) return amb('neighbor', 'c2 after clue', 'Buurvrouw');
@@ -141,6 +150,33 @@
       case 'start_battle':
         EA.Battle.start();
         break;
+      case 'start_battle_baker':
+        EA.Battle.start({ enemy: 'rattata', kind: 'trainer', scene: 'b3_01', trainer: 'Bakker',
+          win: { nl: 'Goed gevochten! Je hebt een sterke Pikachu. Neem maar een koekje.', en: 'Well fought! You have a strong Pikachu. Have a cookie.' },
+          lose: { nl: 'Niet erg. Rattata is soms ook gewoon heel snel. Probeer het nog eens!', en: 'No problem. Rattata is just very fast sometimes. Try again!' } });
+        break;
+      case 'start_chapter_3':
+        if (S.chapter === 2 && S.step === 14) { S.chapter = 3; advanceTo(15); EA.UI.toast('Nieuw: twee krentenbollen halen'); }
+        break;
+      case 'buy_buns':
+        if (S.step === 15 && !S.seen.boughtBuns) {
+          S.seen.boughtBuns = true; S.money = Math.max(0, S.money - 160); addBag('bun', 2);
+          EA.Learn.log('action_ok', { scene: 'c3_02', item: 'order', qty: 2, helped: D().helpedRecently() });
+          EA.UI.toast(`Betaald: ${EA.fmt(160)} · saldo ${EA.fmt(S.money)}`);
+          advanceTo(16);
+        }
+        break;
+      case 'finish_chapter_3':
+        if (S.step === 16) {
+          takeBag('bun', 2); S.bond += 2; S.step = 17; EA.save(); EA.UI.refresh();
+          EA.UI.card({
+            kicker: 'Hoofdstuk 3 voltooid', title: 'Vers brood',
+            body: 'Je hebt bij de bakker besteld en betaald. Nu kun je in het hoge gras wilde Pokémon tegenkomen, of tegen de bakker oefenen.<br><small>Chapter 3 complete — you ordered and paid at the bakery. Now you can meet wild Pokémon in the tall grass, or practice against the baker.</small>',
+            button: 'Verder spelen ▸',
+            onClick: () => {},
+          });
+        }
+        break;
       case 'open_feed_selection':
       case 'retry_feed':
         EA.UI.openPicker('feed', {});
@@ -201,6 +237,16 @@
       default:
         console.warn('Evento sin manejar', ev);
     }
+  };
+
+  // Hierba alta: encuentros salvajes ocasionales (a partir del final del capitulo 2)
+  let wildSteps = 0;
+  Q.wildStep = function () {
+    const S = EA.S;
+    if (S.step < 14 || EA.Battle.active || EA.Dialogue.active) return;
+    if (!S.seen.tallGrass) { S.seen.tallGrass = true; EA.UI.toast('Hoog gras! Wilde Pokémon kunnen opduiken.'); }
+    if (++wildSteps < 4) return;
+    if (Math.random() < 0.15) { wildSteps = 0; EA.Battle.start({ enemy: EA.Battle.pickWild(), kind: 'wild', scene: 'w1_01' }); }
   };
 
   function startChapter2() {

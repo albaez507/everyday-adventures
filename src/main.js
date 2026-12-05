@@ -49,7 +49,7 @@
     }
     document.body.classList.toggle('talking', !!EA.Dialogue.active);
     EA.UI.drawPortrait(time);
-    EA.Audio.set(EA.Battle.active ? 'battle' : started && EA.World.mapId === 'shop' ? 'shop' : 'village');
+    EA.Audio.set(EA.Battle.active ? (EA.Battle.wild ? 'wild' : 'battle') : !started ? 'title' : EA.World.mapId === 'shop' ? 'shop' : EA.World.zone());
     EA.Audio.tick(dt);
     requestAnimationFrame(loop);
   }

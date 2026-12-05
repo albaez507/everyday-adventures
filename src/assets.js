@@ -18,6 +18,7 @@
     p_ranger: E + 'characters/NPC 20.png',
     p_employee: E + 'characters/NPC 13.png',
     p_cashier: E + 'characters/NPC 16.png',
+    p_baker: E + 'characters/NPC 09.png',
   };
   const imgs = {};
   let pending = Object.keys(MANIFEST).length;

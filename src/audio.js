@@ -7,7 +7,12 @@
   const TRACKS = {
     village: { src: DIR + 'peaceful-village.ogg', vol: 0.35 },
     shop: { src: DIR + 'lively-city.ogg', vol: 0.3 },
-    battle: { intro: DIR + 'battle-1-intro.ogg', src: DIR + 'battle-1-loop.ogg', vol: 0.35 },
+    battle: { intro: DIR + 'battle-1-intro.ogg', src: DIR + 'battle-1-loop.ogg', vol: 0.35 }, // combate contra entrenador
+    wild: { intro: DIR + 'battle-2-intro.ogg', src: DIR + 'battle-2-loop.ogg', vol: 0.35 }, // combate salvaje
+    title: { src: DIR + 'long-journey.ogg', vol: 0.3 },        // pantalla de titulo y tarjetas
+    forest: { intro: DIR + 'spirits-forest-intro.ogg', src: DIR + 'spirits-forest-loop.ogg', vol: 0.3 }, // lago y bosque (norte)
+    south: { src: DIR + 'wood-forest-town.ogg', vol: 0.3 },   // panaderia y camino sur
+    grass: { src: DIR + 'goofy-monster.ogg', vol: 0.3 },      // hierba alta
   };
   const KEY = 'ea_music_muted';
   let muted = false, unlocked = false, current = null, want = null, cur = null; // cur: {name, els:[...], vol}

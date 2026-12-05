@@ -6,6 +6,8 @@ RPG de inmersión en neerlandés (NL, con ayuda en EN): una aventura cotidiana c
 
 ## Jugar
 
+Version publicada (GitHub Pages): https://albaez507.github.io/everyday-adventures/ — en el movil hay cruceta tactil y menu.
+
 Abre `index.html` en el navegador (funciona con doble clic, sin servidor). Para servirlo por localhost:
 
 ```powershell
