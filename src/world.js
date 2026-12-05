@@ -103,6 +103,8 @@
         R(c, px, py, U, U, y <= 1 ? '#b5c3da' : '#8d9db6');
         if (y === 1) R(c, px, py + 12, U, 4, '#97a7c2');
         if (y === 0) R(c, px, py + 15, U, 1, '#7f8fab');
+      } else if (ch === 'K' && img('mart')) {
+        // el estante se dibuja en grupo (ver prerender)
       } else if (ch === 'K') {
         const id = shelfAt(x), top = at(0, -1) !== 'K';
         R(c, px, py, U, U, '#9a6a3a'); R(c, px, py + (top ? 0 : 0), U, 2, '#7b5128');
@@ -110,6 +112,10 @@
         const items = id === 'dairy' ? ['#fff', '#4aa3df', '#f5c542'] : id === 'bread' ? ['#7a4a21', '#d9b97b', '#b9783a'] : ['#d93b3b', '#f6d23a', '#a8c93a'];
         for (let i = 0; i < 3; i++) { R(c, px + 2 + i * 4, py + 4, 3, 4, items[(i + x + y) % 3]); R(c, px + 2 + i * 4, py + 9, 3, 4, items[(i + x + y + 1) % 3]); }
         R(c, px, py + 14, U, 2, '#7b5128');
+      } else if (ch === 'C' && img('mart')) {
+        const sx = x === 12 ? 0 : x === 16 ? 96 : 64;
+        blit(c, 'mart', sx, 440, 32, 40, px, py - 4);
+        if (x === 13) { R(c, px + 3, py - 4, 10, 8, '#3b3f55'); R(c, px + 5, py - 2, 6, 3, '#9fe0b0'); }
       } else if (ch === 'C') {
         R(c, px, py, U, U, '#7d5a3b'); R(c, px, py, U, 6, '#b88a5a');
         if (x === 13) { R(c, px + 3, py - 4, 10, 8, '#3b3f55'); R(c, px + 5, py - 2, 6, 3, '#9fe0b0'); }
@@ -192,6 +198,20 @@
     const c = cv.getContext('2d');
     c.imageSmoothingEnabled = false; c.scale(TS / U, TS / U);
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) drawTile(c, m, x, y);
+    if (m.indoor && img('mart')) {
+      // decoracion de pared: plantas y carteles
+      blit(c, 'mart', 160, 0, 32, 64, 1 * U, 0); blit(c, 'mart', 192, 0, 32, 64, 17 * U, 0);
+      blit(c, 'mart', 128, 16, 32, 32, 6 * U, 0); blit(c, 'mart', 128, 16, 32, 32, 13 * U, 0);
+      // estantes: cada grupo de 3x2 casillas son dos unidades de 48x52
+      const labels = { dairy: ['ZUIVEL', '#4aa3df'], bread: ['BROOD', '#b9783a'], fruit: ['FRUIT', '#5fae45'] };
+      for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+        if (m.t[y][x] !== 'K' || tileAt(m, x - 1, y) === 'K' || tileAt(m, x, y - 1) === 'K') continue;
+        const bottom = (y + 2) * U;
+        blit(c, 'mart', 160, 412, 48, 52, x * U, bottom - 26); blit(c, 'mart', 208, 412, 48, 52, x * U + 24, bottom - 26);
+        const [txt, col] = labels[shelfAt(x)];
+        R(c, x * U + 8, y * U - 1, 32, 8, col); c.fillStyle = '#fff'; c.font = 'bold 6px sans-serif'; c.textAlign = 'center'; c.fillText(txt, x * U + 24, y * U + 5.5); c.textAlign = 'start';
+      }
+    }
     if (!m.indoor) for (const b of BUILDINGS) {
       if (!blit(c, 'outside', b.src[0], b.src[1], b.src[2], b.src[3], b.x * U, b.y * U)) continue;
       if (b.sign) {

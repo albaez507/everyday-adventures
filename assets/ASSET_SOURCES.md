@@ -50,7 +50,7 @@ comunidad de Essentials: **solo uso privado, no publicar ni distribuir el juego 
 | Archivo | Uso |
 |---|---|
 | `tilesets/Outside.png` | hierba, arboles y edificios (casas verde/azul y supermercado morado) |
-| `tilesets/Mart interior.png` | cargado, aun sin usar (el suelo azul era demasiado llamativo) |
+| `tilesets/Mart interior.png` | interior de la tienda: estantes, mostrador, plantas, carteles (el suelo azul no se usa: demasiado llamativo) |
 | `autotiles/Dirt.png`, `Sea.png`, `Flowers1.png`, `Light grass.png` | camino, agua, flores (Light grass sin usar) |
 | `characters/NPC 09,11,13,16,20,23,25.png` | jugador y personajes (09 sin usar) |
 | `characters/PIKACHU_follower.png` | Pikachu en el mapa y en el retrato |
