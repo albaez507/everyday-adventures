@@ -10,6 +10,7 @@
     sea: E + 'autotiles/Sea.png',
     flowers: E + 'autotiles/Flowers1.png',
     pikachu: E + 'characters/PIKACHU_follower.png',
+    food: 'assets/items/lucapixel-food/Food Pixel Art/Food Pixel Art.png', // CC0
     // personas (hojas de 4x4 celdas de 32x48: abajo, izquierda, derecha, arriba)
     p_player: E + 'characters/NPC 25.png',
     p_mama: E + 'characters/NPC 23.png',

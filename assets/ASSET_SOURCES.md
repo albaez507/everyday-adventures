@@ -26,7 +26,7 @@ Descargados el 2026-12-05 con permiso del autor del proyecto. Aun no se usan en 
 
 | Carpeta | Fuente | Licencia | Notas |
 |---|---|---|---|
-| `items/lucapixel-food/` | https://lucapixel.itch.io/free-food-pixel-art-45-icons | CC0 1.0 | Iconos de comida 16x16 de LucaPixel (atribucion no obligatoria). |
+| `items/lucapixel-food/` | https://lucapixel.itch.io/free-food-pixel-art-45-icons | CC0 1.0 | Iconos de comida 16x16 de LucaPixel (atribucion no obligatoria). **En uso**: manzana, platano, pera, queso, pan y panecillo en la vista de estante (`src/sprites.js`). Leche y yogur siguen procedurales. |
 | `tilesets/carbonova-supermarket/` | https://carbonova.itch.io/supermarket-tileset (antes blockydk.itch.io) | CC BY | "Super Market 2D Tileset" de Carbonova. **Requiere atribucion** a Carbonova si se usa. Incluye 4 clientes y 1 empleado. |
 
 ### En `vendor/` (referencia local, ignorada por git)

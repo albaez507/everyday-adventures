@@ -49,7 +49,7 @@ prototype/v0.4.3  prototipo anterior, solo referencia
 ## Pendiente
 
 - Revisión del neerlandés por un hablante nativo; ajustar ritmo y longitud de frases jugando.
-- Arte: mundo, personas y Pikachu usan Pokemon Essentials (gen 3, solo uso privado, ver `assets/ASSET_SOURCES.md`). Casas y tienda exterior ya usan sprites de edificio. El interior de la tienda usa la hoja Mart. Animaciones: agua (8 fotogramas), flores, hierba y arboles mecidos por el viento, humo de chimeneas, sombras de nubes y de personajes, NPC que pasean o miran alrededor, Pikachu que salta, burbuja "!" sobre lo que se puede usar. Pendiente: usar los iconos de comida (CC0).
+- Arte: mundo, personas y Pikachu usan Pokemon Essentials (gen 3, solo uso privado, ver `assets/ASSET_SOURCES.md`). Casas y tienda exterior ya usan sprites de edificio. El interior de la tienda usa la hoja Mart. Animaciones: agua (8 fotogramas), flores, hierba y arboles mecidos por el viento, humo de chimeneas, sombras de nubes y de personajes, NPC que pasean o miran alrededor, Pikachu que salta, burbuja "!" sobre lo que se puede usar. Los iconos de comida (CC0) se usan en la vista de estante.
 - Capítulos 3–5 (solo tras validar el aprendizaje con las tres sesiones de la biblia).
 
 Revisar licencias antes de añadir assets externos; no publicar el repo.

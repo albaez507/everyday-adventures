@@ -92,9 +92,16 @@
     tas(c) { R(c, 5, 3, 6, 1, '#1d4d39'); R(c, 5, 3, 1, 3, '#1d4d39'); R(c, 10, 3, 1, 3, '#1d4d39'); R(c, 3, 6, 10, 8, '#2e7d5b'); R(c, 3, 6, 10, 3, '#256b4c'); R(c, 7, 9, 2, 2, '#f2c94c'); },
   };
   EA.drawIcon = function (c, id, s) { c.save(); c.scale(s || 1, s || 1); (ICONS[id] || ICONS.apple)(c); c.restore(); };
+  // Iconos de comida de LucaPixel (CC0): recuadro [x, y, ancho, alto] dentro de la hoja. Sin icono (leche, tas): dibujo procedural.
+  const FOOD = { apple: [1, 0, 14, 15], banana: [23, 6, 16, 8], cheese: [136, 1, 14, 14], brown: [93, 4, 13, 10], white: [1, 64, 14, 12], bun: [66, 19, 14, 14], pear: [92, 38, 10, 16] };
   EA.iconCanvas = function (id, px) {
     const cv = document.createElement('canvas'); cv.width = px; cv.height = px;
-    const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; EA.drawIcon(c, id, px / 16);
+    const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+    const sheet = EA.Assets && EA.Assets.get('food'), r = FOOD[id];
+    if (sheet && r) {
+      const k = Math.max(1, Math.floor(px / 16)), w = r[2] * k, h = r[3] * k; // escala entera para que no se difumine
+      c.drawImage(sheet, r[0], r[1], r[2], r[3], Math.round((px - w) / 2), Math.round((px - h) / 2), w, h);
+    } else EA.drawIcon(c, id, px / 16);
     cv.className = 'icon'; return cv;
   };
 })();

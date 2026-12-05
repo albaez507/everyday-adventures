@@ -231,6 +231,14 @@
     cache[m.id] = cv; return cv;
   }
 
+  // El arbol se recorta una vez a su propio lienzo: asi no se cuelan pixeles de las casillas vecinas al escalar.
+  let treeCv = null;
+  function treeSprite() {
+    if (treeCv) return treeCv;
+    treeCv = document.createElement('canvas'); treeCv.width = 64; treeCv.height = 96;
+    treeCv.getContext('2d').drawImage(img('outside'), SRC.tree[0], SRC.tree[1], 64, 96, 0, 0, 64, 96);
+    return treeCv;
+  }
   function shadow(c, cx, cy, rx, ry) {
     c.fillStyle = 'rgba(15,30,20,.25)'; c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.fill();
   }
@@ -496,10 +504,9 @@
           if (x < 0 || y < 0 || x >= m.w || y >= m.h) continue;
           const big = ch === 'T', sc = big ? 1.5 : 1, bx = x * TS + TS / 2 - cam.x, by = (y + 1) * TS - cam.y;
           draws.push({ y: y * TS, f: () => {
-            const k = Math.sin(t * 1.3 + x * 0.7 + y * 0.3) * 0.018;
-            ctx.save(); ctx.translate(bx, by); ctx.transform(1, 0, k, 1, 0, 0);
+            ctx.save(); ctx.translate(Math.round(bx), Math.round(by));
             shadow(ctx, 0, -3, 14 * sc, 5 * sc);
-            ctx.drawImage(img('outside'), SRC.tree[0], SRC.tree[1], 64, 96, -32 * sc, -96 * sc, 64 * sc, 96 * sc);
+            ctx.drawImage(treeSprite(), -32 * sc, -96 * sc, 64 * sc, 96 * sc);
             ctx.restore();
           } });
         }
