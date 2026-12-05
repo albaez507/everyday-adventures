@@ -260,7 +260,8 @@
     c.fillStyle = '#7ec8e3'; c.fillRect(0, 0, 640, 480);
     const slide = 1 - ease(B.intro);
     if (imgs.bg) c.drawImage(imgs.bg, 0, 0, 640, 360);
-    if (imgs.base0) c.drawImage(imgs.base0, 0, 0, 512, 64, 300 + slide * 360, 148, 384, 48);
+    // la plataforma del rival: base0 es solo media cupula (parecia cortada); se usa la elipse completa de base1, mas pequena
+    if (imgs.base1) c.drawImage(imgs.base1, 365 + slide * 360, 122, 243, 122);
     if (imgs.base1) c.drawImage(imgs.base1, -30 - slide * 400, 250, 380, 190);
     // desplazamientos por efecto
     let ex = 0, ey = 0, pxo = 0, pyo = 0, prot = 0, ealpha = 1, palpha = 1;

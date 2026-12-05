@@ -9,9 +9,12 @@
   const MOVE = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
   const blocked = () => EA.Battle.active || EA.Dialogue.active || EA.UI.pickerOpen || EA.UI.overlayOpen || EA.UI.learnOpen;
 
+  // el navegador solo deja sonar tras un gesto del jugador
+  ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, () => EA.Audio.unlock(), { capture: true }));
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
+    if ((k === 'm' || k === 'M') && !e.repeat) { EA.Audio.toggle(); return; }
     if (EA.UI.overlayOpen) { if (EA.UI.overlayKey && EA.UI.overlayKey(e)) e.preventDefault(); return; }
     if (!started) return;
     if (EA.Battle.active) { if (EA.Battle.key(e)) e.preventDefault(); return; }
@@ -45,6 +48,8 @@
       hint();
     }
     EA.UI.drawPortrait(time);
+    EA.Audio.set(EA.Battle.active ? 'battle' : started && EA.World.mapId === 'shop' ? 'shop' : 'village');
+    EA.Audio.tick(dt);
     requestAnimationFrame(loop);
   }
 

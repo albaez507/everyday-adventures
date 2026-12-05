@@ -12,7 +12,7 @@ Abre `index.html` en el navegador (funciona con doble clic, sin servidor). Para 
 python -m http.server 8123
 ```
 
-Controles: flechas / WASD mover · **E** interactuar o avanzar · **1–3** elegir respuesta · **T** traducción EN · **V** vocabulario · **L** progreso · **Esc** cerrar.
+Controles: flechas / WASD mover · **E** interactuar o avanzar · **1–3** elegir respuesta · **T** traducción EN · **V** vocabulario · **L** progreso · **M** música on/off · **Esc** cerrar.
 
 ## Estructura
 

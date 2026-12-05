@@ -27,6 +27,7 @@ Descargados el 2026-12-05 con permiso del autor del proyecto. Aun no se usan en 
 | Carpeta | Fuente | Licencia | Notas |
 |---|---|---|---|
 | `items/lucapixel-food/` | https://lucapixel.itch.io/free-food-pixel-art-45-icons | CC0 1.0 | Iconos de comida 16x16 de LucaPixel (atribucion no obligatoria). **En uso**: manzana, platano, pera, queso, pan, panecillo, huevo, croissant y limon en la vista de estante (`src/sprites.js`). Leche y yogur siguen procedurales. |
+| `audio/hydrogene-16bit/` | https://hydrogene.itch.io/high-quality-16-bit-music (pack "28 High Quality 16-bit RPG Music", zip en la carpeta Descargas del autor) | Segun su readme, creditos no obligatorios; sin modificar | Autor: HydroGene. **En uso** (`src/audio.js`): 04 Peaceful Village -> `peaceful-village.ogg` (pueblo), 02 Lively City -> `lively-city.ogg` (tienda), 01 Battle Theme I -> `battle-1-intro.ogg` + `battle-1-loop.ogg` (combate). Las canciones personales de la carpeta `Musica` no se usaron. |
 | `tilesets/carbonova-supermarket/` | https://carbonova.itch.io/supermarket-tileset (antes blockydk.itch.io) | CC BY | "Super Market 2D Tileset" de Carbonova. **Requiere atribucion** a Carbonova si se usa. Incluye 4 clientes y 1 empleado. |
 
 ### En `vendor/` (referencia local, ignorada por git)
