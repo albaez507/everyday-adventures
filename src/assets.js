@@ -1,21 +1,34 @@
-// Carga opcional de assets externos. Si un archivo no existe, el juego sigue usando los sprites procedurales.
-// Registrar cada archivo nuevo (fuente, licencia, autor, cambios) en assets/ASSET_SOURCES.md.
+// Carga de assets externos (Pokemon Essentials, estilo gen 3, solo uso privado: ver assets/ASSET_SOURCES.md).
+// Si un archivo falta, el juego usa sprites procedurales de respaldo.
 (function () {
   const EA = window.EA;
+  const E = 'assets/essentials/';
   const MANIFEST = {
-    pikachu_portrait: 'assets/pokemon/pikachu_portrait.png', // retrato de 64x64 o similar (opcional)
-    // Hoja MIT de nikouu (tiles de 8x8). Ver assets/ASSET_SOURCES.md y TILE_MAP en world.js
-    gen2: 'assets/tilesets/gen2-custom/Custom.png',
+    outside: E + 'tilesets/Outside.png',
+    mart: E + 'tilesets/Mart interior.png',
+    dirt: E + 'autotiles/Dirt.png',
+    sea: E + 'autotiles/Sea.png',
+    flowers: E + 'autotiles/Flowers1.png',
+    pikachu: E + 'characters/PIKACHU_follower.png',
+    // personas (hojas de 4x4 celdas de 32x48: abajo, izquierda, derecha, arriba)
+    p_player: E + 'characters/NPC 25.png',
+    p_mama: E + 'characters/NPC 23.png',
+    p_neighbor: E + 'characters/NPC 11.png',
+    p_ranger: E + 'characters/NPC 20.png',
+    p_employee: E + 'characters/NPC 13.png',
+    p_cashier: E + 'characters/NPC 16.png',
   };
-  EA.TILE_ART = false; // experimento con la hoja gen2 (ver comentario en world.js)
   const imgs = {};
+  let pending = Object.keys(MANIFEST).length;
   EA.Assets = {
     get: (name) => imgs[name] || null,
+    ready: () => pending === 0,
     load() {
       Object.entries(MANIFEST).forEach(([name, src]) => {
         const im = new Image();
-        im.onload = () => { imgs[name] = im; if (EA.World && EA.World.invalidate) EA.World.invalidate(); };
-        im.onerror = () => { /* sin asset: se usa el fallback procedural */ };
+        const done = () => { if (--pending === 0 && EA.World && EA.World.invalidate) EA.World.invalidate(); };
+        im.onload = () => { imgs[name] = im; done(); };
+        im.onerror = () => { done(); };
         im.src = src;
       });
     },

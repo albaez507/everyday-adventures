@@ -1,7 +1,7 @@
 // Mundo: mapas, colisiones, movimiento por casillas, NPC, Pikachu y render. Solo ejecuta; las reglas de mision viven en quest.js.
 (function () {
   const EA = window.EA;
-  const TS = 16, VW = 20, VH = 15;
+  const TS = 32, U = 16, VW = 20, VH = 15; // TS = pixeles por casilla en pantalla; U = unidad de dibujo procedural (se escala x2)
   const SOLID = new Set(['w', 't', 'T', 'h', 'r', 'd', '=', 's', 'S', 'W', 'K', 'C']);
   const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   const STEP_TIME = 0.16; // segundos por casilla
@@ -74,77 +74,76 @@
 
   // ---------- Dibujo de tiles ----------
   const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-  // Tiles de la hoja gen2 (8x8): [columna, fila]. Orden segun la tabla del README del repo.
-  const TILE_MAP = { path: [0, 0], gravel: [1, 0], grass: [2, 0], tallgrass: [3, 0], tree: [[4, 0], [5, 0], [6, 0], [7, 0]], flower: [[0, 2], [1, 2]] };
-  // Experimento: apagado por defecto. La hoja Custom.png no trae agua, techos ni paredes, y mezclada con el
-  // resto se ve ruidosa. Activar con EA.TILE_ART = true (en assets.js) para probar; el mapeo del arbol aun es incorrecto.
-  const sheet = () => (EA.TILE_ART && EA.Assets && EA.Assets.get('gen2')) || null;
-  // Dibuja un tile de 16x16 como 2x2 tiles de 8x8 (pickFn elige el tile de cada cuarto)
-  function quad(c, sh, px, py, pick) {
-    for (let qy = 0; qy < 2; qy++) for (let qx = 0; qx < 2; qx++) {
-      const t = pick(qx, qy); if (!t) continue;
-      c.drawImage(sh, t[0] * 8, t[1] * 8, 8, 8, px + qx * 8, py + qy * 8, 8, 8);
-    }
-  }
+  // Arte de Pokemon Essentials (gen 3). Todo se dibuja en unidades U (16) con el lienzo escalado x2,
+  // asi que un tile de 32 px de la hoja ocupa 16 unidades. Si falta la imagen, se usa el dibujo procedural.
+  const img = (n) => (EA.Assets && EA.Assets.get(n)) || null;
+  const blit = (c, n, sx, sy, sw, sh, dx, dy) => { const im = img(n); if (!im) return false; c.drawImage(im, sx, sy, sw, sh, dx, dy, sw / 2, sh / 2); return true; };
+  const SRC = {
+    grass: [64, 0], path: [32, 64], water: [32, 64],
+    tree: [128, 1664, 64, 96], treeBig: [128, 1664, 64, 96],
+  };
   function grass(c, px, py, x, y) {
-    const sh = sheet();
-    if (sh) { quad(c, sh, px, py, () => TILE_MAP.grass); return; }
-    R(c, px, py, TS, TS, '#79c257');
+    if (blit(c, 'outside', SRC.grass[0], SRC.grass[1], 32, 32, px, py)) return;
+    R(c, px, py, U, U, '#79c257');
     if (hash(x, y, 1) > 0.45) R(c, px + 1 + ((hash(x, y, 2) * 12) | 0), py + 1 + ((hash(x, y, 3) * 12) | 0), 2, 1, '#69ae47');
     if (hash(x, y, 4) > 0.6) R(c, px + 1 + ((hash(x, y, 8) * 12) | 0), py + 1 + ((hash(x, y, 9) * 12) | 0), 1, 1, '#8bd569');
   }
   function drawTile(c, m, x, y) {
-    const ch = m.t[y][x], px = x * TS, py = y * TS;
+    const ch = m.t[y][x], px = x * U, py = y * U;
     const at = (dx, dy) => tileAt(m, x + dx, y + dy);
     if (m.indoor) {
-      R(c, px, py, TS, TS, (x + y) % 2 ? '#e9e2d0' : '#dfd6bf');
+      R(c, px, py, U, U, (x + y) % 2 ? '#e9e2d0' : '#dfd6bf'); // el suelo azul de la hoja Mart es demasiado llamativo
       if (ch === 'W') {
-        R(c, px, py, TS, TS, y <= 1 ? '#b5c3da' : '#8d9db6');
-        if (y === 1) R(c, px, py + 12, TS, 4, '#97a7c2');
-        if (y === 0) R(c, px, py + 15, TS, 1, '#7f8fab');
+        R(c, px, py, U, U, y <= 1 ? '#b5c3da' : '#8d9db6');
+        if (y === 1) R(c, px, py + 12, U, 4, '#97a7c2');
+        if (y === 0) R(c, px, py + 15, U, 1, '#7f8fab');
       } else if (ch === 'K') {
         const id = shelfAt(x), top = at(0, -1) !== 'K';
-        R(c, px, py, TS, TS, '#9a6a3a'); R(c, px, py + (top ? 0 : 0), TS, 2, '#7b5128');
+        R(c, px, py, U, U, '#9a6a3a'); R(c, px, py + (top ? 0 : 0), U, 2, '#7b5128');
         R(c, px + 1, py + 2, 14, 12, '#c79a63');
         const items = id === 'dairy' ? ['#fff', '#4aa3df', '#f5c542'] : id === 'bread' ? ['#7a4a21', '#d9b97b', '#b9783a'] : ['#d93b3b', '#f6d23a', '#a8c93a'];
         for (let i = 0; i < 3; i++) { R(c, px + 2 + i * 4, py + 4, 3, 4, items[(i + x + y) % 3]); R(c, px + 2 + i * 4, py + 9, 3, 4, items[(i + x + y + 1) % 3]); }
-        R(c, px, py + 14, TS, 2, '#7b5128');
+        R(c, px, py + 14, U, 2, '#7b5128');
       } else if (ch === 'C') {
-        R(c, px, py, TS, TS, '#7d5a3b'); R(c, px, py, TS, 6, '#b88a5a');
+        R(c, px, py, U, U, '#7d5a3b'); R(c, px, py, U, 6, '#b88a5a');
         if (x === 13) { R(c, px + 3, py - 4, 10, 8, '#3b3f55'); R(c, px + 5, py - 2, 6, 3, '#9fe0b0'); }
       } else if (ch === 'X') {
-        R(c, px, py, TS, TS, '#b53b32'); R(c, px + 2, py + 2, 12, 12, '#c9473d'); R(c, px + 7, py + 4, 2, 8, '#f2e3c6'); R(c, px + 5, py + 8, 6, 2, '#f2e3c6');
+        R(c, px, py, U, U, '#b53b32'); R(c, px + 2, py + 2, 12, 12, '#c9473d'); R(c, px + 7, py + 4, 2, 8, '#f2e3c6'); R(c, px + 5, py + 8, 6, 2, '#f2e3c6');
       } else if (ch === 'm') {
-        R(c, px, py, TS, TS, '#e07a5f'); R(c, px + 1, py + 1, 14, 14, '#eb9276'); if ((x + y) % 2) R(c, px + 6, py + 6, 4, 4, '#e07a5f');
+        R(c, px, py, U, U, '#e07a5f'); R(c, px + 1, py + 1, 14, 14, '#eb9276'); if ((x + y) % 2) R(c, px + 6, py + 6, 4, 4, '#e07a5f');
       }
       return;
     }
     // Exterior
-    if (ch === 'p' && sheet()) {
-      quad(c, sheet(), px, py, (qx, qy) => (hash(x * 2 + qx, y * 2 + qy, 15) > 0.82 ? TILE_MAP.gravel : TILE_MAP.path));
-      return;
-    }
+    if (ch === 'p' && blit(c, 'dirt', SRC.path[0], SRC.path[1], 32, 32, px, py)) return;
     if (ch === 'p') {
-      R(c, px, py, TS, TS, '#dcbf85');
+      R(c, px, py, U, U, '#dcbf85');
       R(c, px + ((hash(x, y, 11) * 12) | 0), py + ((hash(x, y, 12) * 12) | 0), 2, 1, '#c9a666');
       R(c, px + ((hash(x, y, 13) * 12) | 0), py + ((hash(x, y, 14) * 12) | 0), 1, 1, '#cfb27a');
-      if (at(0, -1) !== 'p' && at(0, -1) !== 'D') R(c, px, py, TS, 1, '#c9a666');
+      if (at(0, -1) !== 'p' && at(0, -1) !== 'D') R(c, px, py, U, 1, '#c9a666');
+      return;
+    }
+    if (ch === 'w' && blit(c, 'sea', SRC.water[0], SRC.water[1], 32, 32, px, py)) {
+      if (at(0, 1) !== 'w') R(c, px, py + 14, U, 2, '#e9d8a0');
+      if (at(0, -1) !== 'w') R(c, px, py, U, 2, '#e9d8a0');
+      if (at(-1, 0) !== 'w') R(c, px, py, 2, U, '#e9d8a0');
+      if (at(1, 0) !== 'w') R(c, px + 14, py, 2, U, '#e9d8a0');
       return;
     }
     if (ch === 'w') {
-      R(c, px, py, TS, TS, '#3f86d0');
+      R(c, px, py, U, U, '#3f86d0');
       if (hash(x, y, 20) > 0.5) R(c, px + 3, py + 4, 5, 1, '#5aa0e6');
-      if (at(0, 1) !== 'w') R(c, px, py + 14, TS, 2, '#e9d8a0');
-      if (at(0, -1) !== 'w') R(c, px, py, TS, 2, '#e9d8a0');
-      if (at(-1, 0) !== 'w') R(c, px, py, 2, TS, '#e9d8a0');
-      if (at(1, 0) !== 'w') R(c, px + 14, py, 2, TS, '#e9d8a0');
+      if (at(0, 1) !== 'w') R(c, px, py + 14, U, 2, '#e9d8a0');
+      if (at(0, -1) !== 'w') R(c, px, py, U, 2, '#e9d8a0');
+      if (at(-1, 0) !== 'w') R(c, px, py, 2, U, '#e9d8a0');
+      if (at(1, 0) !== 'w') R(c, px + 14, py, 2, U, '#e9d8a0');
       return;
     }
     grass(c, px, py, x, y);
-    if (ch === 't' && sheet()) {
-      quad(c, sheet(), px, py, (qx, qy) => TILE_MAP.tree[qy * 2 + qx]);
-    } else if (ch === 'f' && sheet()) {
-      quad(c, sheet(), px, py, (qx, qy) => (hash(x * 2 + qx, y * 2 + qy, 33) > 0.45 ? TILE_MAP.flower[(x + y + qx + qy) % 2] : null));
+    if (ch === 't' && img('outside')) {
+      // los arboles se dibujan despues, en orden de fila (ver prerender)
+    } else if (ch === 'f' && blit(c, 'flowers', 0, 0, 32, 32, px, py)) {
+      // flores del autotile Flowers1
     } else if (ch === 't') {
       R(c, px + 7, py + 10, 3, 5, '#6f4420');
       R(c, px + 3, py + 1, 10, 11, '#2c7a3a'); R(c, px + 2, py + 3, 12, 7, '#2c7a3a');
@@ -157,24 +156,24 @@
       }
     } else if (ch === 'r' || ch === 'S') {
       const col = ch === 'r' ? '#c0392b' : '#2e86c1', dk = ch === 'r' ? '#a02d22' : '#256e9f';
-      R(c, px, py, TS, TS, col); R(c, px, py + 7, TS, 1, dk); R(c, px, py + 15, TS, 1, dk);
+      R(c, px, py, U, U, col); R(c, px, py + 7, U, 1, dk); R(c, px, py + 15, U, 1, dk);
       for (let i = 0; i < 4; i++) R(c, px + i * 4 + (y % 2 ? 2 : 0), py + 3, 1, 4, dk);
     } else if (ch === 'h' || ch === 's') {
       const wall = ch === 'h' ? '#f1e3c3' : '#d3e6f3';
-      R(c, px, py, TS, TS, wall); R(c, px, py + 15, TS, 1, 'rgba(0,0,0,.15)');
+      R(c, px, py, U, U, wall); R(c, px, py + 15, U, 1, 'rgba(0,0,0,.15)');
       if (at(0, 1) === (ch === 'h' ? 'h' : 's') && x % 2 === 1 && at(0, -1) !== 'd') { R(c, px + 3, py + 3, 10, 9, '#6b4a2a'); R(c, px + 4, py + 4, 8, 7, '#8fd0f0'); R(c, px + 7, py + 4, 2, 7, '#6b4a2a'); }
-      if (ch === 's' && y === 17) R(c, px, py, TS, 3, '#e8b84a');
+      if (ch === 's' && y === 17) R(c, px, py, U, 3, '#e8b84a');
     } else if (ch === 'd') {
-      R(c, px, py, TS, TS, '#f1e3c3'); R(c, px + 3, py + 1, 10, 15, '#8b5a2b'); R(c, px + 4, py + 2, 8, 6, '#a56d36'); R(c, px + 10, py + 9, 2, 2, '#f2c94c');
+      R(c, px, py, U, U, '#f1e3c3'); R(c, px + 3, py + 1, 10, 15, '#8b5a2b'); R(c, px + 4, py + 2, 8, 6, '#a56d36'); R(c, px + 10, py + 9, 2, 2, '#f2c94c');
     } else if (ch === 'D') {
-      R(c, px, py, TS, TS, '#d3e6f3'); R(c, px + 1, py, 14, TS, '#3b4a63'); R(c, px + 2, py + 1, 12, 15, '#9fd8f0'); R(c, px + 7, py + 1, 2, 15, '#3b4a63'); R(c, px + 3, py + 3, 3, 4, '#d6f0fb');
+      R(c, px, py, U, U, '#d3e6f3'); R(c, px + 1, py, 14, U, '#3b4a63'); R(c, px + 2, py + 1, 12, 15, '#9fd8f0'); R(c, px + 7, py + 1, 2, 15, '#3b4a63'); R(c, px + 3, py + 3, 3, 4, '#d6f0fb');
     } else if (ch === '=') {
-      R(c, px, py + 5, TS, 2, '#a8794a'); R(c, px, py + 10, TS, 2, '#a8794a');
+      R(c, px, py + 5, U, 2, '#a8794a'); R(c, px, py + 10, U, 2, '#a8794a');
       R(c, px + 6, py + 2, 3, 13, '#8b5a2b'); R(c, px + 6, py + 2, 3, 2, '#b98a58');
     }
   }
   function drawBigTree(c, x, y) {
-    const px = x * TS, py = y * TS;
+    const px = x * U, py = y * U;
     R(c, px + 5, py + 4, 6, 12, '#6f4420'); R(c, px + 4, py + 13, 8, 3, '#6f4420');
     R(c, px - 6, py - 14, 28, 20, '#2c7a3a'); R(c, px - 9, py - 9, 34, 11, '#2c7a3a'); R(c, px - 3, py - 17, 22, 4, '#2c7a3a');
     R(c, px - 4, py - 13, 9, 6, '#46a257'); R(c, px + 9, py - 6, 10, 6, '#236331'); R(c, px - 7, py - 4, 8, 4, '#236331');
@@ -184,9 +183,32 @@
     if (cache[m.id]) return cache[m.id];
     const cv = document.createElement('canvas'); cv.width = m.w * TS; cv.height = m.h * TS;
     const c = cv.getContext('2d');
+    c.imageSmoothingEnabled = false; c.scale(TS / U, TS / U);
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) drawTile(c, m, x, y);
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.t[y][x] === 'T') drawBigTree(c, x, y);
+    // arboles como sprites de 64x96 anclados al pie de la casilla, de arriba abajo
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+      const ch = m.t[y][x];
+      if (ch === 't' && !m.indoor) blit(c, 'outside', SRC.tree[0], SRC.tree[1], 64, 96, x * U - 8, (y + 1) * U - 48);
+      if (ch === 'T') { if (!blit(c, 'outside', SRC.treeBig[0], SRC.treeBig[1], 64, 96, x * U - 8 - 12, (y + 1) * U - 48 - 20)) drawBigTree(c, x, y); }
+    }
     cache[m.id] = cv; return cv;
+  }
+
+  // ---------- Dibujo de personas y Pikachu (hojas de Essentials; si faltan, sprites procedurales) ----------
+  const ROW = { down: 0, left: 1, right: 2, up: 3 };
+  const WALK = [0, 1, 2, 3];
+  function person(c, sheet, x, y, dir, frame, mv, pal) {
+    const im = img(sheet);
+    if (!im) { c.save(); c.scale(2, 2); EA.drawPerson(c, x / 2, y / 2, dir, frame, pal); c.restore(); return; }
+    const col = mv ? WALK[Math.floor(mv.t * 4) % 4] : 0;
+    c.drawImage(im, col * 32, ROW[dir] * 48, 32, 48, Math.round(x), Math.round(y) - 16, 32, 48);
+  }
+  function pikachu(c, x, y, dir, mv, sleeping) {
+    const im = img('pikachu');
+    if (!im) { c.save(); c.scale(2, 2); EA.drawPikachu(c, x / 2, y / 2, dir, 0, sleeping ? 'sleep' : ''); c.restore(); return; }
+    const col = mv ? Math.floor(mv.t * 4) % 4 : 0;
+    c.drawImage(im, col * 64, ROW[dir] * 64, 64, 64, Math.round(x) - 16, Math.round(y) - 32, 64, 64);
+    if (sleeping) { c.fillStyle = '#fff'; c.font = 'bold 14px sans-serif'; c.fillText('z', x + 22, y - 6); c.fillText('Z', x + 28, y - 16); }
   }
 
   // ---------- Entidades ----------
@@ -375,28 +397,28 @@
       ctx.fillStyle = '#1b1b2f'; ctx.fillRect(0, 0, VW * TS, VH * TS);
       ctx.drawImage(prerender(m), cam.x, cam.y, VW * TS, VH * TS, 0, 0, VW * TS, VH * TS);
       // agua animada
-      if (!m.indoor) {
+      if (!m.indoor && !img('sea')) {
         const x0 = Math.floor(cam.x / TS), y0 = Math.floor(cam.y / TS);
         ctx.fillStyle = 'rgba(190,225,255,.55)';
         for (let y = y0; y <= y0 + VH; y++) for (let x = x0; x <= x0 + VW; x++) {
           if (tileAt(m, x, y) !== 'w') continue;
           const o = Math.floor((Math.sin(t * 1.6 + x * 0.9 + y * 0.5) + 1) * 3);
-          ctx.fillRect(x * TS - cam.x + 3 + o, y * TS - cam.y + 7, 4, 1);
-          ctx.fillRect(x * TS - cam.x + 8 - o, y * TS - cam.y + 12, 3, 1);
+          ctx.fillRect(x * TS - cam.x + 6 + o * 2, y * TS - cam.y + 14, 8, 2);
+          ctx.fillRect(x * TS - cam.x + 16 - o * 2, y * TS - cam.y + 24, 6, 2);
         }
       }
       // entidades ordenadas por y
       const draws = [];
-      draws.push({ y: ppy, f: () => EA.drawPerson(ctx, ppx - cam.x, ppy - cam.y, P.dir, P.frame, { hair: '#2f2a4a', shirt: '#f5a623', pants: '#3b5ba5', hat: '#e53935' }) });
-      for (const n of npcsHere()) { const nx = px(n), ny = py(n); draws.push({ y: ny, f: () => EA.drawPerson(ctx, nx - cam.x, ny - cam.y, n.dir, n.frame || 0, n.pal) }); }
+      draws.push({ y: ppy, f: () => person(ctx, 'p_player', ppx - cam.x, ppy - cam.y, P.dir, P.frame, P.mv, { hair: '#2f2a4a', shirt: '#f5a623', pants: '#3b5ba5', hat: '#e53935' }) });
+      for (const n of npcsHere()) { const nx = px(n), ny = py(n); draws.push({ y: ny, f: () => person(ctx, 'p_' + n.id, nx - cam.x, ny - cam.y, n.dir, n.frame || 0, n.mv, n.pal) }); }
       if (petVisible()) {
         const ex = px(pet), ey = py(pet);
         const sleeping = S.pet === 'garden' && S.fed && S.chapter === 1 && S.step >= 6 && S.step <= 9;
-        draws.push({ y: ey, f: () => EA.drawPikachu(ctx, ex - cam.x, ey - cam.y, pet.dir, pet.frame || 0, sleeping ? 'sleep' : '') });
+        draws.push({ y: ey, f: () => pikachu(ctx, ex - cam.x, ey - cam.y, pet.dir, pet.mv, sleeping) });
       }
       if (S.bagVisible && mapId === 'world') {
         const bx = BAG_POS.x * TS - cam.x, by = BAG_POS.y * TS - cam.y;
-        draws.push({ y: BAG_POS.y * TS, f: () => EA.drawIcon(ctx, 'tas', 1), pos: [bx, by] });
+        draws.push({ y: BAG_POS.y * TS, f: () => { ctx.scale(2, 2); EA.drawIcon(ctx, 'tas', 1); }, pos: [bx, by] });
       }
       draws.sort((a, b) => a.y - b.y);
       for (const d of draws) {
@@ -405,7 +427,7 @@
       // mariposa
       if (mapId === 'world' && S.chapter === 2 && S.step >= 10 && S.step <= 12) {
         const bx = (12.5 + Math.sin(t * 0.9) * 1.6) * TS - cam.x, by = (6.5 + Math.sin(t * 1.7) * 1.1) * TS - cam.y;
-        EA.drawButterfly(ctx, bx, by, t);
+        ctx.save(); ctx.scale(2, 2); EA.drawButterfly(ctx, bx / 2, by / 2, t); ctx.restore();
       }
       if (fade) {
         const a = fade.dir === 1 ? Math.min(1, fade.t / fade.dur) : 1 - Math.min(1, fade.t / fade.dur);

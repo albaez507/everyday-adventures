@@ -40,10 +40,10 @@
     c.fillStyle = '#2a3560'; c.fillRect(0, 0, 64, 64);
     c.fillStyle = '#34417a'; c.fillRect(0, 44, 64, 20);
     const away = EA.S.pet === 'absent';
-    const art = EA.Assets && EA.Assets.get('pikachu_portrait');
+    const art = EA.Assets && EA.Assets.get('pikachu');
     c.save(); c.scale(4, 4);
     if (art && !away) {
-      c.restore(); c.save(); c.drawImage(art, 0, 0, 64, 64);
+      c.restore(); c.save(); c.drawImage(art, 0, 0, 64, 64, 0, Math.floor(t * 2) % 2 ? 1 : 0, 64, 64);
     } else if (away) {
       c.globalAlpha = 0.25; EA.drawPikachu(c, 0, 0, 'down', 0, '');
       c.globalAlpha = 1; c.fillStyle = '#fff'; c.font = 'bold 9px monospace'; c.fillText('?', 6, 11);

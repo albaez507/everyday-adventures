@@ -1,7 +1,7 @@
 # Asset sources
 
-Registro de cada recurso externo: fuente, licencia, autor y modificaciones. Aun no hay assets externos en el repo;
-todo el arte actual es procedural (`src/sprites.js`, `src/world.js`).
+Registro de cada recurso externo: fuente, licencia, autor y modificaciones. El arte del juego usa los sprites de
+Pokemon Essentials (ver abajo); los sprites procedurales (`src/sprites.js`, `src/world.js`) quedan como respaldo.
 
 ## Candidatos revisados (sin descargar)
 
@@ -39,6 +39,21 @@ Descargados el 2026-12-05 con permiso del autor del proyecto. Aun no se usan en 
 | `Pokemon-Godot-Essentials/` | https://github.com/Kurokamori/Pokemon-Godot-Essentials | ninguna | Sin licencia: solo referencia de arquitectura. |
 | `PokeBuilder/` | https://github.com/Mu-L/PokeBuilder | ninguna | Sin licencia: solo referencia. |
 | `PokeAPI-sprites/` | https://github.com/PokeAPI/sprites | sprites de Nintendo | Checkout parcial: solo `25.png` (Pikachu) de generation-iii (emerald, firered-leafgreen, ruby-sapphire) y generation-iv (diamond-pearl, heartgold-soulsilver, platinum), con variantes shiny/back/animated. Uso personal privado, no publicar. |
+
+## En uso en el juego: Pokemon Essentials (estilo gen 3), `assets/essentials/`
+
+Copiados el 2026-12-05 desde `vendor/Pokemon-Godot-Essentials` (https://github.com/Kurokamori/Pokemon-Godot-Essentials).
+El repo no declara licencia; su README dice que es un proyecto personal. El arte es de Nintendo/Game Freak y de la
+comunidad de Essentials: **solo uso privado, no publicar ni distribuir el juego con estos archivos.** Sin modificaciones
+(el juego los recorta y escala en tiempo de ejecucion).
+
+| Archivo | Uso |
+|---|---|
+| `tilesets/Outside.png` | hierba y arboles |
+| `tilesets/Mart interior.png` | cargado, aun sin usar (el suelo azul era demasiado llamativo) |
+| `autotiles/Dirt.png`, `Sea.png`, `Flowers1.png`, `Light grass.png` | camino, agua, flores (Light grass sin usar) |
+| `characters/NPC 09,11,13,16,20,23,25.png` | jugador y personajes (09 sin usar) |
+| `characters/PIKACHU_follower.png` | Pikachu en el mapa y en el retrato |
 
 ### Pendiente / no descargado
 

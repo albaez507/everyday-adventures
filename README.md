@@ -1,4 +1,4 @@
-﻿# Everyday Adventures
+# Everyday Adventures
 
 RPG de inmersión en neerlandés (NL, con ayuda en EN): una aventura cotidiana con mamá, Pikachu y los vecinos del pueblo. Fangame personal, privado, no oficial.
 
@@ -19,7 +19,8 @@ Controles: flechas / WASD mover · **E** interactuar o avanzar · **1–3** eleg
 ```
 index.html, style.css
 src/core.js       estado, catálogo de productos, pasos de misión, guardado local
-src/sprites.js    sprites y iconos procedurales (sustituibles por assets reales)
+src/sprites.js    sprites y iconos procedurales (respaldo si faltan las imagenes)
+src/assets.js     carga de imagenes de assets/essentials (arte gen 3, solo uso privado)
 src/world.js      mapas, colisiones, movimiento por casillas, NPC, Pikachu, render
 src/dialogue.js   DialogueController + panel de ayuda NL/EN y vocabulario
 src/quest.js      QuestController: entradas/salidas, acciones verificadas, eventos
@@ -48,7 +49,7 @@ prototype/v0.4.3  prototipo anterior, solo referencia
 ## Pendiente
 
 - Revisión del neerlandés por un hablante nativo; ajustar ritmo y longitud de frases jugando.
-- Sustituir sprites/tiles procedurales por assets con licencia revisada (ver sección 9 de la biblia y `assets/ASSET_SOURCES.md` cuando existan).
+- Arte: mundo, personas y Pikachu usan Pokemon Essentials (gen 3, solo uso privado, ver `assets/ASSET_SOURCES.md`). Pendiente: casas y tienda con sprites de edificio, interior de la tienda, y usar los iconos de comida (CC0).
 - Capítulos 3–5 (solo tras validar el aprendizaje con las tres sesiones de la biblia).
 
 Revisar licencias antes de añadir assets externos; no publicar el repo.
