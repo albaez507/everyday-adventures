@@ -28,10 +28,10 @@
     // jardin vallado
     rect(2, 13, 11, 13, '='); rect(2, 26, 11, 26, '='); rect(2, 13, 2, 26, '='); rect(11, 13, 11, 26, '=');
     g[22][11] = 'p'; g[23][11] = 'p';
-    house(3, 14, 8, 17, 5);
-    house(14, 14, 19, 17, 16);
+    house(3, 14, 7, 17, 5);
+    house(14, 14, 18, 17, 16);
     // supermercado
-    rect(29, 15, 36, 16, 'S'); rect(29, 17, 36, 19, 's'); g[19][32] = 'D';
+    rect(30, 16, 34, 17, 'S'); rect(30, 18, 34, 19, 's'); g[19][32] = 'D';
     // bosques y arboles sueltos
     for (let y = 2; y <= 12; y++) for (let x = 33; x <= 37; x++) if (hash(x, y, 5) > 0.3) g[y][x] = 't';
     for (let y = 2; y <= 10; y++) for (let x = 2; x <= 8; x++) if (hash(x, y, 6) > 0.35) g[y][x] = 't';
@@ -82,6 +82,12 @@
     grass: [64, 0], path: [32, 64], water: [32, 64],
     tree: [128, 1664, 64, 96], treeBig: [128, 1664, 64, 96],
   };
+  // Edificios de Outside.png (5x4 casillas = 160x128). x,y = esquina en el mundo (casillas); la puerta es la columna 2 de la fila baja.
+  const BUILDINGS = [
+    { x: 3, y: 14, src: [0, 5344, 160, 128] },    // casa del jugador (techo verde)
+    { x: 14, y: 14, src: [0, 5472, 160, 128] },   // casa de la vecina (techo azul)
+    { x: 30, y: 16, src: [96, 5856, 160, 128], sign: 'WINKEL' }, // supermercado (morado)
+  ];
   function grass(c, px, py, x, y) {
     if (blit(c, 'outside', SRC.grass[0], SRC.grass[1], 32, 32, px, py)) return;
     R(c, px, py, U, U, '#79c257');
@@ -115,6 +121,7 @@
       return;
     }
     // Exterior
+    if ('rhdSsD'.includes(ch) && img('outside')) { grass(c, px, py, x, y); return; } // el sprite del edificio se dibuja encima
     if (ch === 'p' && blit(c, 'dirt', SRC.path[0], SRC.path[1], 32, 32, px, py)) return;
     if (ch === 'p') {
       R(c, px, py, U, U, '#dcbf85');
@@ -185,6 +192,13 @@
     const c = cv.getContext('2d');
     c.imageSmoothingEnabled = false; c.scale(TS / U, TS / U);
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) drawTile(c, m, x, y);
+    if (!m.indoor) for (const b of BUILDINGS) {
+      if (!blit(c, 'outside', b.src[0], b.src[1], b.src[2], b.src[3], b.x * U, b.y * U)) continue;
+      if (b.sign) {
+        c.fillStyle = '#fff'; c.font = 'bold 8px sans-serif'; c.textAlign = 'center';
+        c.fillText(b.sign, (b.x + 2.5) * U, (b.y + 1.55) * U); c.textAlign = 'start';
+      }
+    }
     // arboles como sprites de 64x96 anclados al pie de la casilla, de arriba abajo
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
       const ch = m.t[y][x];
