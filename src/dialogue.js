@@ -58,7 +58,7 @@
     const hasChoices = node.choices && node.choices.length;
     box.innerHTML =
       `<div class="dlg-head"><span class="speaker">${speaker}</span>` +
-      `<span class="dlg-tools"><button data-act="t" title="Translate (T)">T · EN</button><button data-act="v" title="Words (V)">V · Words</button></span></div>` +
+      `<span class="dlg-tools"><button data-act="t" title="Translate (T)">T · EN</button><button data-act="v" title="Words (V)">V · Words</button><button data-act="x" title="Close (Esc)" aria-label="Close">✕</button></span></div>` +
       `<div class="dlg-text" id="dlgText"></div>` +
       `<div class="dlg-choices">` +
       (hasChoices ? node.choices.map((c, i) => `<button class="choice" data-i="${i}"><i>${i + 1}</i><span>${c.nl}</span></button>`).join('') : '') +
@@ -67,6 +67,7 @@
     box.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => D.choose(+b.dataset.i)));
     box.querySelector('[data-act=t]').addEventListener('click', () => D.toggleHelp('en'));
     box.querySelector('[data-act=v]').addEventListener('click', () => D.toggleHelp('vocab'));
+    box.querySelector('[data-act=x]').addEventListener('click', () => D.cancel());
   }
   function highlight() {
     document.querySelectorAll('#dialogue .choice').forEach((b, i) => b.classList.toggle('sel', i === sel));
@@ -94,8 +95,15 @@
     if (k === 'e' || k === 'E' || k === 'Enter' || k === ' ') { D.advance(); return true; }
     if (k === 't' || k === 'T') { D.toggleHelp('en'); return true; }
     if (k === 'v' || k === 'V') { D.toggleHelp('vocab'); return true; }
-    if (k === 'Escape') { closeHelp(); return true; }
+    if (k === 'Escape') { if ($('help') && !$('help').hidden) closeHelp(); else D.cancel(); return true; }
     return false;
+  };
+
+  // Cerrar la conversacion sin terminarla: no se dispara ningun evento de mision, se puede volver a hablar
+  D.cancel = function () {
+    if (!D.active) return;
+    clearInterval(timer);
+    D.active = false; closeHelp(); D.showIdle();
   };
 
   function finish(endEvent) {

@@ -167,7 +167,7 @@ body.touch #touchpad { display: flex; justify-content: space-between; align-item
   #main { width: 100%; min-width: 0; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   #stage { border-width: 3px; flex: none; }
   /* conversacion: alto fijo, nada salta */
-  #dialogue { flex: 1 1 0; min-height: 0; margin-top: 6px; padding: 6px 10px; overflow-y: auto; }
+  #dialogue { flex: none; height: clamp(150px, 27dvh, 210px); margin-top: 6px; padding: 6px 10px; overflow-y: auto; }
   #side { flex: none; }
   .dlg-text { font-size: 15px; margin: 4px 0; min-height: 0; }
   .dlg-choices { gap: 4px; } .choice { font-size: 14px; padding: 4px 8px; }
@@ -207,10 +207,20 @@ body.touch #touchpad { display: flex; justify-content: space-between; align-item
 }
 
 /* telefono: mientras hablas, la franja de estado cede su sitio a la conversacion */
-@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) { body.talking #side { display: none; } }
+
 
 /* modo tocar-para-moverse: sin cruceta, el espacio es para el mapa y la conversacion */
 body.nopad #touchpad { display: none !important; }
 @media (max-width: 700px), (pointer: coarse) and (max-width: 900px) { body.nopad #app { padding-bottom: calc(8px + env(safe-area-inset-bottom)); } }
 body.nopad #dialogue:has(.idle)::after { content: "Tik op iemand om te praten."; }
-@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) { body.nopad:not(.talking) #side .panel:nth-child(4) { display: block; grid-column: 1 / -1; } }
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) { body.nopad #side .panel:nth-child(4) { display: block; grid-column: 1 / -1; } }
+@media (max-height: 700px) { body.nopad #side .panel:nth-child(4) { display: none !important; } }
+
+/* telefono: el selector ocupa toda la pantalla (dentro del mapa no cabe) y se cierra tocando fuera */
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) {
+  #picker { position: fixed; inset: 0; z-index: 30; align-items: start; padding: 8px; overflow: auto; }
+  #picker .pk-box { width: 100%; max-height: calc(100dvh - 16px); overflow: auto; margin: 0 auto; }
+  .pk-cards.shelfview { padding: 8px 6px 0; gap: 6px; }
+  .dlg-tools button[data-act=x] { font-size: 16px; line-height: 1; padding: 1px 10px; }
+}
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) { .pk-btns .kc { display: none; } }

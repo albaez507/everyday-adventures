@@ -83,8 +83,9 @@
       (shop ? `<div class="pk-fun">${pk.sel && EA.FUN[pk.sel] ? `${EA.FUN[pk.sel].nl}${pk.gloss ? `<em>${EA.FUN[pk.sel].en}</em>` : ''}` : 'Kies een product.'}</div>` : '') +
       `<div class="pk-foot">` +
       (shop ? `<div class="qty ${pk.sel ? '' : 'off'}"><button data-act="minus" aria-label="Less">−</button><b id="pkqty">${pk.qty}</b><button data-act="plus" aria-label="More">+</button></div>` : '<div></div>') +
-      `<div class="pk-btns"><button class="ghost" data-act="close">Esc · Sluiten</button><button class="go" data-act="ok" ${pk.sel ? '' : 'disabled'}>E · ${shop ? 'In mandje' : 'Geven'}</button></div></div></div>`;
+      `<div class="pk-btns"><button class="ghost" data-act="close"><span class="kc">Esc · </span>Sluiten</button><button class="go" data-act="ok" ${pk.sel ? '' : 'disabled'}><span class="kc">E · </span>${shop ? 'In mandje' : 'Geven'}</button></div></div></div>`;
     el.hidden = false;
+    el.onclick = (ev) => { if (ev.target === el) UI.closePicker(); }; // tocar fuera de la caja cierra
     el.querySelectorAll('.pk-card').forEach((b) => { for (let i = 0; i < (shop ? (pk.items.length > 3 ? 2 : 3) : 1); i++) b.querySelector('.pic').appendChild(EA.iconCanvas(b.dataset.id, 48)); b.addEventListener('click', () => { pk.sel = b.dataset.id; pk.qty = 1; renderPicker(); }); });
     el.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => pickerAct(b.dataset.act)));
   }
