@@ -248,18 +248,21 @@
     const im = img('pikachu');
     if (!im) { c.save(); c.scale(2, 2); EA.drawPikachu(c, x / 2, y / 2, dir, 0, sleeping ? 'sleep' : ''); c.restore(); return; }
     const col = mv ? Math.floor(mv.t * 4) % 4 : 0;
-    shadow(c, Math.round(x) + 16, Math.round(y) + 28, 10, 3.5);
-    c.drawImage(im, col * 64, ROW[dir] * 64, 64, 64, Math.round(x) - 16, Math.round(y) - 32, 64, 64);
+    // saltito de vez en cuando cuando esta quieto
+    const tt = performance.now() / 1000, hp = tt % 5;
+    const hop = !mv && !sleeping && hp < 0.5 ? Math.abs(Math.sin(hp * Math.PI * 2)) * 5 : 0;
+    shadow(c, Math.round(x) + 16, Math.round(y) + 28, 10 - hop * 0.4, 3.5);
+    c.drawImage(im, col * 64, ROW[dir] * 64, 64, 64, Math.round(x) - 16, Math.round(y) - 32 - Math.round(hop), 64, 64);
     if (sleeping) { c.fillStyle = '#fff'; c.font = 'bold 14px sans-serif'; c.fillText('z', x + 22, y - 6); c.fillText('Z', x + 28, y - 16); }
   }
 
   // ---------- Entidades ----------
   const NPCS = [
-    { id: 'mama', name: 'Mama', map: 'world', x: 5, y: 18, dir: 'down', pal: { hair: '#6b3b1d', shirt: '#e76f8a', pants: '#5b6aa8', bun: true } },
-    { id: 'neighbor', name: 'Buurvrouw', map: 'world', x: 16, y: 18, dir: 'down', pal: { hair: '#c9c9d4', shirt: '#6fcf97', pants: '#4a4a6a', bun: true } },
-    { id: 'ranger', name: 'Boswachter', map: 'world', x: 31, y: 12, dir: 'left', pal: { hair: '#5b3a1e', shirt: '#3f7d4e', pants: '#5a4630', hat: '#2f6a3d' } },
+    { id: 'mama', name: 'Mama', map: 'world', x: 5, y: 18, dir: 'down', wander: { x0: 3, y0: 18, x1: 5, y1: 19 }, look: true, pal: { hair: '#6b3b1d', shirt: '#e76f8a', pants: '#5b6aa8', bun: true } },
+    { id: 'neighbor', name: 'Buurvrouw', map: 'world', x: 16, y: 18, dir: 'down', wander: { x0: 15, y0: 18, x1: 18, y1: 19 }, look: true, pal: { hair: '#c9c9d4', shirt: '#6fcf97', pants: '#4a4a6a', bun: true } },
+    { id: 'ranger', name: 'Boswachter', map: 'world', x: 31, y: 12, dir: 'left', look: true, pal: { hair: '#5b3a1e', shirt: '#3f7d4e', pants: '#5a4630', hat: '#2f6a3d' } },
     { id: 'employee', name: 'Winkelmedewerker', map: 'shop', x: 6, y: 7, dir: 'down', pal: { hair: '#2b2b3a', shirt: '#3b7dd8', pants: '#33415c', apron: '#ffffff' }, wander: { x0: 4, y0: 5, x1: 10, y1: 8 } },
-    { id: 'cashier', name: 'Kassamedewerker', map: 'shop', x: 14, y: 8, dir: 'down', pal: { hair: '#8a3b1e', shirt: '#e0a526', pants: '#33415c' } },
+    { id: 'cashier', name: 'Kassamedewerker', map: 'shop', x: 14, y: 8, dir: 'down', look: true, pal: { hair: '#8a3b1e', shirt: '#e0a526', pants: '#33415c' } },
   ];
   const P = (EA.P = { x: 6, y: 19, dir: 'up', mv: null, frame: 0, anim: 0 });
   const pet = (EA.pet = { x: 8, y: 22, dir: 'down', mv: null, frame: 0, anim: 0, wait: 1, trail: [] });
@@ -391,15 +394,16 @@
       }
       // NPC con paseo corto (empleado)
       for (const n of npcsHere()) {
-        if (!n.wander) continue;
+        if (!n.wander && !n.look) continue;
         if (n.mv) { advance(n, dt); continue; }
         n.wait = (n.wait ?? 2) - dt;
         if (n.wait <= 0 && canMove) {
-          n.wait = 2 + Math.random() * 3;
+          n.wait = 1.5 + Math.random() * 2.5;
           const dir = ['up', 'down', 'left', 'right'][(Math.random() * 4) | 0];
           const [dx, dy] = DIRS[dir], nx = n.x + dx, ny = n.y + dy, w = n.wander;
           n.dir = dir;
-          if (nx >= w.x0 && nx <= w.x1 && ny >= w.y0 && ny <= w.y1 && !solid(nx, ny) && !occupied(nx, ny, n)) { n.mv = { fx: n.x, fy: n.y, t: 0 }; n.x = nx; n.y = ny; }
+          // los que solo miran alrededor no se mueven; los demas pasean (y a veces solo miran)
+          if (w && Math.random() < 0.65 && nx >= w.x0 && nx <= w.x1 && ny >= w.y0 && ny <= w.y1 && !solid(nx, ny) && !occupied(nx, ny, n)) { n.mv = { fx: n.x, fy: n.y, t: 0 }; n.x = nx; n.y = ny; }
         }
       }
     },
@@ -503,6 +507,16 @@
       draws.sort((a, b) => a.y - b.y);
       for (const d of draws) {
         if (d.pos) { ctx.save(); ctx.translate(d.pos[0], d.pos[1]); d.f(); ctx.restore(); } else d.f();
+      }
+      // burbuja "!" sobre lo que se puede interactuar
+      const tg = !fade && World.target();
+      if (tg) {
+        const e = tg.type === 'npc' ? (tg.id === 'pikachu' ? pet : NPCS.find((n) => n.id === tg.id)) : null;
+        const ex = (e ? px(e) : tg.x * TS) - cam.x + TS / 2, ey = (e ? py(e) : tg.y * TS) - cam.y - (tg.type === 'npc' ? 22 : 6) + Math.sin(t * 6) * 2;
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2a3560'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ex, ey, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ex - 3, ey + 7); ctx.lineTo(ex, ey + 12); ctx.lineTo(ex + 3, ey + 7); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.fillStyle = '#2a3560'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', ex, ey + 4.5); ctx.textAlign = 'start';
       }
       // humo de las chimeneas y sombras de nubes (solo exterior)
       if (!m.indoor) {
