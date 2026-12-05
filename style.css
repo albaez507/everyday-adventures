@@ -158,3 +158,7 @@ body.touch #touchpad { display: flex; justify-content: space-between; align-item
   .pk-box { padding: 8px 10px; }
   #dialogue { min-height: 120px; padding: 8px 10px; }
 }
+
+/* en el telefono no hacen falta las instrucciones de teclado */
+body.touch #dialogue .idle, body.touch #side .keys { display: none; }
+body.touch #dialogue:has(.idle) { min-height: 0; padding: 0; border: 0; box-shadow: none; background: none; margin-top: 0; }
