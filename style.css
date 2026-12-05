@@ -164,12 +164,14 @@ body.touch #touchpad { display: flex; justify-content: space-between; align-item
 @media (max-width: 700px), (pointer: coarse) and (max-width: 900px) {
   html, body { height: 100dvh; overflow: hidden; }
   #app { height: 100dvh; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 6px 6px 160px; overflow: hidden; }
-  #main { width: 100%; min-width: 0; }
-  #stage { border-width: 3px; }
+  #main { width: 100%; min-width: 0; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #stage { border-width: 3px; flex: none; }
   /* conversacion: alto fijo, nada salta */
-  #dialogue { height: clamp(96px, 17dvh, 140px); min-height: 0; margin-top: 6px; padding: 6px 10px; overflow-y: auto; }
+  #dialogue { flex: 1 1 0; min-height: 0; margin-top: 6px; padding: 6px 10px; overflow-y: auto; }
+  #side { flex: none; }
   .dlg-text { font-size: 15px; margin: 4px 0; min-height: 0; }
-  .choice { font-size: 14px; padding: 3px 8px; }
+  .dlg-choices { gap: 4px; } .choice { font-size: 14px; padding: 4px 8px; }
+  .dlg-cont { height: 16px; font-size: 12px; }
   #dialogue .idle { display: none; }
   #dialogue:has(.idle)::after { content: "Loop naar iemand toe en druk op E."; align-self: center; text-align: center; color: #6b6280; font-size: 14px; grid-row: 1 / -1; }
   /* estado: Pikachu + dinero/hora + mision (sin bolsa, lista ni teclas) */
