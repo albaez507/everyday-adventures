@@ -155,8 +155,8 @@
     grass(c, px, py, x, y);
     if (ch === 't' && img('outside')) {
       // los arboles se dibujan despues, en orden de fila (ver prerender)
-    } else if (ch === 'f' && blit(c, 'flowers', 0, 0, 32, 32, px, py)) {
-      // flores del autotile Flowers1
+    } else if (ch === 'f' && img('flowers')) {
+      // las flores animadas se dibujan en cada fotograma (ver render)
     } else if (ch === 't') {
       R(c, px + 7, py + 10, 3, 5, '#6f4420');
       R(c, px + 3, py + 1, 10, 11, '#2c7a3a'); R(c, px + 2, py + 3, 12, 7, '#2c7a3a');
@@ -181,8 +181,15 @@
     } else if (ch === 'D') {
       R(c, px, py, U, U, '#d3e6f3'); R(c, px + 1, py, 14, U, '#3b4a63'); R(c, px + 2, py + 1, 12, 15, '#9fd8f0'); R(c, px + 7, py + 1, 2, 15, '#3b4a63'); R(c, px + 3, py + 3, 3, 4, '#d6f0fb');
     } else if (ch === '=') {
-      R(c, px, py + 5, U, 2, '#a8794a'); R(c, px, py + 10, U, 2, '#a8794a');
-      R(c, px + 6, py + 2, 3, 13, '#8b5a2b'); R(c, px + 6, py + 2, 3, 2, '#b98a58');
+      // valla conectada: carriles hacia los vecinos y un poste en cada casilla
+      const n = at(0, -1) === '=', so = at(0, 1) === '=', w = at(-1, 0) === '=', e = at(1, 0) === '=';
+      const rail = (rx, ry, rw, rh) => { R(c, rx, ry, rw, rh, '#e6c68f'); R(c, rx, ry + rh - 1, rw, 1, '#a8794a'); };
+      if (e) { rail(px + 8, py + 5, 8, 2); rail(px + 8, py + 9, 8, 2); }
+      if (w) { rail(px, py + 5, 8, 2); rail(px, py + 9, 8, 2); }
+      if (n) { R(c, px + 6, py, 4, 8, '#e6c68f'); R(c, px + 9, py, 1, 8, '#a8794a'); }
+      if (so) { R(c, px + 6, py + 8, 4, 8, '#e6c68f'); R(c, px + 9, py + 8, 1, 8, '#a8794a'); }
+      R(c, px + 11, py + 12, 2, 2, 'rgba(0,0,0,.18)'); // sombra del poste
+      R(c, px + 6, py + 3, 4, 10, '#c79a63'); R(c, px + 9, py + 3, 1, 10, '#8b5a2b'); R(c, px + 6, py + 2, 4, 2, '#f0d9a8');
     }
   }
   function drawBigTree(c, x, y) {
@@ -219,15 +226,14 @@
         c.fillText(b.sign, (b.x + 2.5) * U, (b.y + 1.55) * U); c.textAlign = 'start';
       }
     }
-    // arboles como sprites de 64x96 anclados al pie de la casilla, de arriba abajo
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-      const ch = m.t[y][x];
-      if (ch === 't' && !m.indoor) blit(c, 'outside', SRC.tree[0], SRC.tree[1], 64, 96, x * U - 8, (y + 1) * U - 48);
-      if (ch === 'T') { if (!blit(c, 'outside', SRC.treeBig[0], SRC.treeBig[1], 64, 96, x * U - 8 - 12, (y + 1) * U - 48 - 20)) drawBigTree(c, x, y); }
-    }
+    // con imagen, los arboles se dibujan en cada fotograma (balanceo y orden de profundidad); sin ella, el respaldo procedural
+    if (!img('outside')) for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.t[y][x] === 'T') drawBigTree(c, x, y);
     cache[m.id] = cv; return cv;
   }
 
+  function shadow(c, cx, cy, rx, ry) {
+    c.fillStyle = 'rgba(15,30,20,.25)'; c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.fill();
+  }
   // ---------- Dibujo de personas y Pikachu (hojas de Essentials; si faltan, sprites procedurales) ----------
   const ROW = { down: 0, left: 1, right: 2, up: 3 };
   const WALK = [0, 1, 2, 3];
@@ -235,12 +241,14 @@
     const im = img(sheet);
     if (!im) { c.save(); c.scale(2, 2); EA.drawPerson(c, x / 2, y / 2, dir, frame, pal); c.restore(); return; }
     const col = mv ? WALK[Math.floor(mv.t * 4) % 4] : 0;
+    shadow(c, Math.round(x) + 16, Math.round(y) + 29, 10, 4);
     c.drawImage(im, col * 32, ROW[dir] * 48, 32, 48, Math.round(x), Math.round(y) - 16, 32, 48);
   }
   function pikachu(c, x, y, dir, mv, sleeping) {
     const im = img('pikachu');
     if (!im) { c.save(); c.scale(2, 2); EA.drawPikachu(c, x / 2, y / 2, dir, 0, sleeping ? 'sleep' : ''); c.restore(); return; }
     const col = mv ? Math.floor(mv.t * 4) % 4 : 0;
+    shadow(c, Math.round(x) + 16, Math.round(y) + 28, 10, 3.5);
     c.drawImage(im, col * 64, ROW[dir] * 64, 64, 64, Math.round(x) - 16, Math.round(y) - 32, 64, 64);
     if (sleeping) { c.fillStyle = '#fff'; c.font = 'bold 14px sans-serif'; c.fillText('z', x + 22, y - 6); c.fillText('Z', x + 28, y - 16); }
   }
@@ -430,9 +438,32 @@
       cam.y = Math.round(Math.max(0, Math.min(m.h * TS - VH * TS, ppy + TS / 2 - (VH * TS) / 2)));
       ctx.fillStyle = '#1b1b2f'; ctx.fillRect(0, 0, VW * TS, VH * TS);
       ctx.drawImage(prerender(m), cam.x, cam.y, VW * TS, VH * TS, 0, 0, VW * TS, VH * TS);
-      // agua animada
+      const x0 = Math.floor(cam.x / TS), y0 = Math.floor(cam.y / TS);
+      if (!m.indoor) {
+        // agua (8 fotogramas del autotile Sea), flores (5 fotogramas) y matas de hierba mecidas por el viento
+        const sea = img('sea'), fl = img('flowers'), out = img('outside');
+        const wf = Math.floor(t * 5) % 8, ff = Math.floor(t * 3) % 5;
+        for (let y = y0; y <= y0 + VH; y++) for (let x = x0; x <= x0 + VW; x++) {
+          const ch = tileAt(m, x, y), dx = x * TS - cam.x, dy = y * TS - cam.y;
+          if (ch === 'w' && sea) {
+            ctx.drawImage(sea, wf * 96 + 32, 64, 32, 32, dx, dy, 32, 32);
+            ctx.fillStyle = '#e9d8a0';
+            if (tileAt(m, x, y + 1) !== 'w') ctx.fillRect(dx, dy + 28, 32, 4);
+            if (tileAt(m, x, y - 1) !== 'w') ctx.fillRect(dx, dy, 32, 4);
+            if (tileAt(m, x - 1, y) !== 'w') ctx.fillRect(dx, dy, 4, 32);
+            if (tileAt(m, x + 1, y) !== 'w') ctx.fillRect(dx + 28, dy, 4, 32);
+          } else if (ch === 'f' && fl && hash(x, y, 55) > 0.3) {
+            ctx.drawImage(fl, ((ff + x + y) % 5) * 32, 0, 32, 32, dx, dy, 32, 32);
+          } else if (ch === '.' && hash(x, y, 77) > 0.9) {
+            const bx = dx + 8 + hash(x, y, 78) * 16, by = dy + 26, sw = Math.sin(t * 2.2 + x * 0.8 + y * 0.6) * 2.5;
+            ctx.lineWidth = 2; ctx.lineCap = 'round';
+            [[-4, 8, '#4f9a45'], [0, 11, '#7fd06a'], [4, 8, '#4f9a45']].forEach(([o, h, col]) => {
+              ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(bx + o, by); ctx.lineTo(bx + o + sw * (h / 10) + o * 0.4, by - h); ctx.stroke();
+            });
+          }
+        }
+      }
       if (!m.indoor && !img('sea')) {
-        const x0 = Math.floor(cam.x / TS), y0 = Math.floor(cam.y / TS);
         ctx.fillStyle = 'rgba(190,225,255,.55)';
         for (let y = y0; y <= y0 + VH; y++) for (let x = x0; x <= x0 + VW; x++) {
           if (tileAt(m, x, y) !== 'w') continue;
@@ -454,9 +485,40 @@
         const bx = BAG_POS.x * TS - cam.x, by = BAG_POS.y * TS - cam.y;
         draws.push({ y: BAG_POS.y * TS, f: () => { ctx.scale(2, 2); EA.drawIcon(ctx, 'tas', 1); }, pos: [bx, by] });
       }
+      if (!m.indoor && img('outside')) {
+        for (let y = y0 - 1; y <= y0 + VH + 3; y++) for (let x = x0 - 2; x <= x0 + VW + 2; x++) {
+          const ch = tileAt(m, x, y);
+          if (ch !== 't' && ch !== 'T') continue;
+          if (x < 0 || y < 0 || x >= m.w || y >= m.h) continue;
+          const big = ch === 'T', sc = big ? 1.5 : 1, bx = x * TS + TS / 2 - cam.x, by = (y + 1) * TS - cam.y;
+          draws.push({ y: y * TS, f: () => {
+            const k = Math.sin(t * 1.3 + x * 0.7 + y * 0.3) * 0.018;
+            ctx.save(); ctx.translate(bx, by); ctx.transform(1, 0, k, 1, 0, 0);
+            shadow(ctx, 0, -3, 14 * sc, 5 * sc);
+            ctx.drawImage(img('outside'), SRC.tree[0], SRC.tree[1], 64, 96, -32 * sc, -96 * sc, 64 * sc, 96 * sc);
+            ctx.restore();
+          } });
+        }
+      }
       draws.sort((a, b) => a.y - b.y);
       for (const d of draws) {
         if (d.pos) { ctx.save(); ctx.translate(d.pos[0], d.pos[1]); d.f(); ctx.restore(); } else d.f();
+      }
+      // humo de las chimeneas y sombras de nubes (solo exterior)
+      if (!m.indoor) {
+        BUILDINGS.forEach((b, i) => {
+          if (b.sign) return;
+          for (let j = 0; j < 3; j++) {
+            const ph = (t * 0.3 + j / 3 + i * 0.17) % 1;
+            const sx = b.x * TS + 136 + Math.sin(ph * 6 + i) * 4 + ph * 12 - cam.x, sy = b.y * TS + 16 - ph * 40 - cam.y;
+            ctx.fillStyle = `rgba(245,245,250,${0.85 * (1 - ph)})`; ctx.beginPath(); ctx.arc(sx, sy, 4 + ph * 6, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+        const span = m.w * TS + 600;
+        for (let i = 0; i < 3; i++) {
+          const cx = ((t * 8 + i * 520) % span) - 300 - cam.x, cy = 180 + i * 330 - cam.y;
+          ctx.fillStyle = 'rgba(10,25,60,.07)'; ctx.beginPath(); ctx.ellipse(cx, cy, 170, 80, 0, 0, Math.PI * 2); ctx.fill();
+        }
       }
       // mariposa
       if (mapId === 'world' && S.chapter === 2 && S.step >= 10 && S.step <= 12) {
