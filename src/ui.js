@@ -7,6 +7,7 @@
   let questEN = false;
 
   UI.toast = function (msg) {
+    if (EA.vibrate) EA.vibrate(15);
     const t = $('toast'); t.textContent = msg; t.hidden = false;
     t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
     clearTimeout(UI._tt); UI._tt = setTimeout(() => (t.hidden = true), 2800);

@@ -106,6 +106,7 @@
     const t = who === 'en' ? B.en : B.pk;
     t.hp = Math.max(0, t.hp - dmg); B.blink = { who, t: 0.45 }; B.shake[who === 'en' ? 'en' : 'pk'] = 0.3;
     float(who === 'en' ? 'en' : 'pk', '-' + dmg, '#e04040');
+    if (EA.vibrate) EA.vibrate(who === 'pk' ? [40, 30, 60] : 25);
   }
   function float(who, text, color) {
     const pos = who === 'en' ? { x: 486, y: 110 } : { x: 156, y: 215 };

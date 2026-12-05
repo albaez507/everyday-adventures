@@ -138,3 +138,23 @@ button { font: inherit; cursor: pointer; }
 #btpanel .bt-opts button em { font-style: normal; font-weight: 500; font-size: 11px; color: #6b6280; }
 #btpanel .bt-opts button.sel { background: #ffe18a; border-color: #c47f1a; box-shadow: 0 0 0 2px #fff inset; }
 #btpanel .bt-opts button:disabled { opacity: .4; }
+
+/* ---- controles tactiles (solo pantallas tactiles) ---- */
+#touchpad { display: none; }
+body.touch { padding-bottom: 190px; -webkit-user-select: none; user-select: none; -webkit-touch-action: manipulation; touch-action: manipulation; }
+body.touch #touchpad { display: flex; justify-content: space-between; align-items: flex-end; position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 10px calc(14px + env(safe-area-inset-bottom)); z-index: 50; pointer-events: none; }
+#touchpad button { pointer-events: auto; border: 2px solid var(--line); background: rgba(27, 32, 64, .82); color: #fff; font: 700 22px/1 system-ui, sans-serif; border-radius: 14px; -webkit-tap-highlight-color: transparent; touch-action: none; }
+#touchpad button.on { background: var(--amber); color: var(--ink); }
+#touchpad .dpad { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); gap: 4px; }
+#touchpad .up { grid-area: 1 / 2; } #touchpad .left { grid-area: 2 / 1; } #touchpad .right { grid-area: 2 / 3; } #touchpad .down { grid-area: 3 / 2; }
+#touchpad .abtns { display: flex; align-items: flex-end; gap: 8px; }
+#touchpad .abtns .big { width: 72px; height: 72px; border-radius: 50%; font-size: 30px; }
+#touchpad .abtns .sm { width: 42px; height: 42px; font-size: 16px; border-radius: 50%; opacity: .85; }
+
+/* pantallas estrechas: tarjetas y selector mas compactos */
+@media (max-width: 600px) {
+  #app { padding: 6px; gap: 8px; }
+  .card { padding: 12px 14px; } .card h1 { font-size: 22px; margin: 4px 0 6px; } .card p { font-size: 13px; margin: 0 0 10px; } .card small { font-size: 11px; } .card .kicker { font-size: 10px; }
+  .pk-box { padding: 8px 10px; }
+  #dialogue { min-height: 120px; padding: 8px 10px; }
+}
