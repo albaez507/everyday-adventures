@@ -7,13 +7,14 @@
   let started = false, last = 0, time = 0;
 
   const MOVE = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
-  const blocked = () => EA.Dialogue.active || EA.UI.pickerOpen || EA.UI.overlayOpen || EA.UI.learnOpen;
+  const blocked = () => EA.Battle.active || EA.Dialogue.active || EA.UI.pickerOpen || EA.UI.overlayOpen || EA.UI.learnOpen;
 
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
     if (EA.UI.overlayOpen) { if (EA.UI.overlayKey && EA.UI.overlayKey(e)) e.preventDefault(); return; }
     if (!started) return;
+    if (EA.Battle.active) { if (EA.Battle.key(e)) e.preventDefault(); return; }
     if (EA.UI.learnOpen) { if (k === 'Escape' || k === 'l' || k === 'L') EA.UI.toggleLearn(); e.preventDefault(); return; }
     if (EA.UI.pickerOpen) { if (EA.UI.pickerKey(e)) e.preventDefault(); return; }
     if (EA.Dialogue.active) { if (EA.Dialogue.key(e)) e.preventDefault(); return; }

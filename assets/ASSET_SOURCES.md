@@ -54,6 +54,8 @@ comunidad de Essentials: **solo uso privado, no publicar ni distribuir el juego 
 | `autotiles/Dirt.png`, `Sea.png`, `Flowers1.png`, `Light grass.png` | camino, agua, flores (Light grass sin usar) |
 | `characters/NPC 09,11,13,16,20,23,25.png` | jugador y personajes (09 sin usar) |
 | `characters/PIKACHU_follower.png` | Pikachu en el mapa y en el retrato |
+| `battle/field_bg.png`, `field_base0.png`, `field_base1.png` | fondo y plataformas del combate de practica (de `battlebacks/`) |
+| `battle/MARILL_front.png`, `PIKACHU_back.png`, `PIKACHU_front.png` | sprites de combate (de `pokemon/front` y `pokemon/back`; front de Pikachu aun sin usar) |
 
 ### Pendiente / no descargado
 

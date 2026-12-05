@@ -176,5 +176,81 @@
    "nl": "Je klopt aan. Niemand thuis. Alleen een duif kijkt je aan.",
    "en": "You knock. Nobody home. Only a pigeon looks at you."
   }
+ ],
+ "scenes": [
+  {
+   "id": "b1_01",
+   "title": "Oefengevecht (extension, no canon)",
+   "character": "ranger",
+   "location": "Bosque, cerca del lago",
+   "objective": "Entender ordenes en holandes durante un combate de practica.",
+   "entry": "step>=9 (despues de devolver la bolsa)",
+   "completion": "Iniciar combate de practica.",
+   "vocabulary": "het oefengevecht=practice battle; vechten=to fight; de aanval=attack; luisteren=to listen; het is zeer effectief=it is very effective",
+   "prototype_step": 9,
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Boswachter",
+     "nl": "Mijn Marill wil oefenen. Heb je zin in een oefengevecht? Luister goed naar wat ik roep!",
+     "en": "My Marill wants to practice. Do you feel like a practice battle? Listen carefully to what I call out!",
+     "choices": [
+      {
+       "nl": "Ja, graag!",
+       "en": "Yes, please!",
+       "next": "go",
+       "kind": "natural"
+      },
+      {
+       "nl": "Wat gebeurt er als ik verlies?",
+       "en": "What happens if I lose?",
+       "next": "lose",
+       "kind": "curious"
+      },
+      {
+       "nl": "Nee, bedankt. Misschien later.",
+       "en": "No, thanks. Maybe later.",
+       "next": "bye",
+       "kind": "natural"
+      }
+     ]
+    },
+    {
+     "id": "lose",
+     "speaker": "Boswachter",
+     "nl": "Niets! Het is maar oefenen. Pikachu rust uit en we proberen het nog eens.",
+     "en": "Nothing! It is only practice. Pikachu rests and we try again.",
+     "choices": [
+      {
+       "nl": "Dan doe ik mee.",
+       "en": "Then I will join in.",
+       "next": "go",
+       "kind": "natural"
+      },
+      {
+       "nl": "Ik wil liever niet.",
+       "en": "I would rather not.",
+       "next": "bye",
+       "kind": "natural"
+      }
+     ]
+    },
+    {
+     "id": "go",
+     "speaker": "Boswachter",
+     "nl": "Mooi! Marill, kom maar op!",
+     "en": "Great! Marill, come on out!",
+     "choices": [],
+     "end": "start_battle"
+    },
+    {
+     "id": "bye",
+     "speaker": "Boswachter",
+     "nl": "Geen probleem. Het meer is vandaag rustig. De eenden hebben vrij.",
+     "en": "No problem. The lake is quiet today. The ducks have the day off.",
+     "choices": []
+    }
+   ]
+  }
  ]
 }

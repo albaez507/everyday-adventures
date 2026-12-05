@@ -37,7 +37,7 @@
         if (ch === 1 && st === 7) return amb('ranger', 'bag search', 'Boswachter');
         if (ch === 1 && st === 8) return scene('c1_09');
         if (ch === 1 && st <= 5) return amb('ranger', 'before c1 bag quest', 'Boswachter');
-        return amb('ranger', 'after bag returned', 'Boswachter');
+        return scene('b1_01');
       case 'neighbor':
         if (ch === 2 && st === 11) return scene('c2_02');
         if (ch === 2 && (st === 12 || st === 13)) return amb('neighbor', 'c2 after clue', 'Buurvrouw');
@@ -137,6 +137,9 @@
           EA.UI.toast(`Betaald: ${EA.fmt(total)} · saldo ${EA.fmt(S.money)}`);
           advanceTo(5);
         }
+        break;
+      case 'start_battle':
+        EA.Battle.start();
         break;
       case 'open_feed_selection':
       case 'retry_feed':

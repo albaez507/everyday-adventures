@@ -48,6 +48,8 @@ prototype/v0.4.3  prototipo anterior, solo referencia
 
 Diseno del pueblo y del catalogo de la tienda (humor incluido): `docs/VILLAGE_DESIGN.md`. Hay una estacion cerrada y carteles direccionales en el mapa.
 
+Combate de practica (extension no canon): habla con el guardabosques despues de devolver la bolsa. Revision de la documentacion: `docs/DOC_REVIEW.md`.
+
 ## Pendiente
 
 - Revisión del neerlandés por un hablante nativo; ajustar ritmo y longitud de frases jugando.

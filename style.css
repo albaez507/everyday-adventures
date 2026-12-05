@@ -119,3 +119,22 @@ button { font: inherit; cursor: pointer; }
 @keyframes pkbob { to { transform: translateY(-4px); } }
 .pk-fun { margin-top: 10px; min-height: 40px; font-size: 14px; color: #4b4560; font-style: italic; text-align: center; }
 .pk-fun em { display: block; font-size: 12px; color: #6b6280; font-style: normal; margin-top: 2px; }
+
+/* Oefengevecht */
+#battle { position: absolute; inset: 0; z-index: 10; background: #000; }
+#battle canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+#btpanel { position: absolute; left: 0; right: 0; bottom: 0; height: 25%; display: flex; background: #2b3350; border-top: 4px solid #1b2038; padding: 6px; gap: 6px; cursor: default; }
+#btpanel .bt-text { flex: 1; background: #f7efd2; border-radius: 8px; padding: 10px 14px; font-size: 18px; color: #2b3350; font-weight: 600; display: flex; align-items: center; }
+#btpanel .bt-next { position: absolute; right: 18px; bottom: 10px; font-weight: 700; color: #c47f1a; animation: pkbob .5s ease-in-out infinite alternate; }
+#btpanel .bt-left { flex: 1.2; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#btpanel .bt-left .bt-text { flex: 0 0 auto; padding: 4px 12px; font-size: 16px; }
+#btpanel .bt-coach { background: #fff7d6; border-radius: 8px; padding: 4px 10px; font-size: 13px; color: #4b4560; flex: 1; overflow: auto; }
+#btpanel .bt-coach i { color: #6b6280; }
+#btpanel .bt-coach em { display: block; font-style: normal; color: #6b6280; font-size: 12px; }
+#btpanel .bt-keys { font-size: 11px; color: #aeb6d8; }
+#btpanel .bt-opts { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#btpanel .bt-opts button { background: #f7efd2; border: 3px solid #1b2038; border-radius: 8px; font: 700 16px/1.1 inherit; color: #2b3350; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2px; }
+#btpanel .bt-opts button small { font-weight: 500; font-size: 11px; color: #6b6280; }
+#btpanel .bt-opts button em { font-style: normal; font-weight: 500; font-size: 11px; color: #6b6280; }
+#btpanel .bt-opts button.sel { background: #ffe18a; border-color: #c47f1a; box-shadow: 0 0 0 2px #fff inset; }
+#btpanel .bt-opts button:disabled { opacity: .4; }

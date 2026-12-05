@@ -16,6 +16,10 @@ for (const [sceneId, nodes] of Object.entries(extra.nodes)) {
     byId[sceneId].nodes.push(n);
   }
 }
+for (const sc of extra.scenes || []) {
+  if (byId[sc.id]) throw new Error(`Escena duplicada: ${sc.id}`);
+  base.scenes.push(sc); byId[sc.id] = sc;
+}
 const ambient = [...base.ambient, ...extra.ambient];
 
 // Validacion: destinos validos y textos NL/EN presentes
