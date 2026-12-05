@@ -9,8 +9,7 @@
     try { if (touch && navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* noop */ }
   };
 
-  if (!touch) return;
-  document.body.classList.add('touch');
+  if (touch) document.body.classList.add('touch');
 
   const pad = document.createElement('div');
   pad.id = 'touchpad';
@@ -35,4 +34,23 @@
   });
   // evita zoom por doble toque y el menu de pulsacion larga
   document.addEventListener('dblclick', (ev) => ev.preventDefault());
+
+  // Menu (engranaje) con los ajustes; solo se ve en pantallas estrechas (ver style.css)
+  const stage = document.getElementById('stage');
+  const btn = document.createElement('button'); btn.id = 'menubtn'; btn.textContent = '☰'; btn.setAttribute('aria-label', 'Menu');
+  const sheet = document.createElement('div'); sheet.id = 'menusheet'; sheet.hidden = true;
+  const ITEMS = [
+    ['Voortgang · Progress', () => EA.UI.toggleLearn()],
+    ['Muziek aan/uit · Music', () => EA.Audio.toggle()],
+    ['Missie in het Engels', () => document.getElementById('qtoggle').click()],
+    ['Hoofdmenu · Menu', () => EA.showTitle()],
+  ];
+  ITEMS.forEach(([label, fn]) => {
+    const b = document.createElement('button'); b.textContent = label;
+    b.addEventListener('click', () => { sheet.hidden = true; fn(); });
+    sheet.appendChild(b);
+  });
+  btn.addEventListener('click', (ev) => { ev.stopPropagation(); sheet.hidden = !sheet.hidden; });
+  document.addEventListener('click', (ev) => { if (!sheet.contains(ev.target)) sheet.hidden = true; });
+  stage.appendChild(btn); stage.appendChild(sheet);
 })();

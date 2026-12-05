@@ -141,7 +141,7 @@ button { font: inherit; cursor: pointer; }
 
 /* ---- controles tactiles (solo pantallas tactiles) ---- */
 #touchpad { display: none; }
-body.touch { padding-bottom: 190px; -webkit-user-select: none; user-select: none; -webkit-touch-action: manipulation; touch-action: manipulation; }
+body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-action: manipulation; touch-action: manipulation; }
 body.touch #touchpad { display: flex; justify-content: space-between; align-items: flex-end; position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 10px calc(14px + env(safe-area-inset-bottom)); z-index: 50; pointer-events: none; }
 #touchpad button { pointer-events: auto; border: 2px solid var(--line); background: rgba(27, 32, 64, .82); color: #fff; font: 700 22px/1 system-ui, sans-serif; border-radius: 14px; -webkit-tap-highlight-color: transparent; touch-action: none; }
 #touchpad button.on { background: var(--amber); color: var(--ink); }
@@ -159,6 +159,36 @@ body.touch #touchpad { display: flex; justify-content: space-between; align-item
   #dialogue { min-height: 120px; padding: 8px 10px; }
 }
 
-/* en el telefono no hacen falta las instrucciones de teclado */
-body.touch #dialogue .idle, body.touch #side .keys { display: none; }
-body.touch #dialogue:has(.idle) { min-height: 0; padding: 0; border: 0; box-shadow: none; background: none; margin-top: 0; }
+/* ---- diseno de telefono: todo en una pantalla, sin scroll ---- */
+#menubtn, #menusheet { display: none; }
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) {
+  html, body { height: 100dvh; overflow: hidden; }
+  #app { height: 100dvh; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 6px 6px 160px; overflow: hidden; }
+  #main { width: 100%; min-width: 0; }
+  #stage { border-width: 3px; }
+  /* conversacion: alto fijo, nada salta */
+  #dialogue { height: clamp(96px, 17dvh, 140px); min-height: 0; margin-top: 6px; padding: 6px 10px; overflow-y: auto; }
+  .dlg-text { font-size: 15px; margin: 4px 0; min-height: 0; }
+  .choice { font-size: 14px; padding: 3px 8px; }
+  #dialogue .idle { display: none; }
+  #dialogue:has(.idle)::after { content: "Loop naar iemand toe en druk op E."; align-self: center; text-align: center; color: #6b6280; font-size: 14px; grid-row: 1 / -1; }
+  /* estado: Pikachu + dinero/hora + mision (sin bolsa, lista ni teclas) */
+  #side { width: 100%; display: grid; grid-template-columns: 1.2fr 1fr; gap: 6px; }
+  #side .panel { padding: 6px 8px; border-width: 2px; }
+  #side .portrait { gap: 8px; } #portrait { width: 48px; height: 48px; }
+  .pname { font-size: 15px; } .pstate { margin-bottom: 2px; }
+  .stats { grid-template-columns: 1fr; gap: 2px; align-content: center; } .stats > div { display: flex; justify-content: space-between; align-items: baseline; } .stats b { font-size: 15px; }
+  #side .panel:nth-child(3) { grid-column: 1 / -1; }
+  #side .panel:nth-child(3) h3, #qtoggle, #listbox { display: none; }
+  .qnl { font-size: 14px; }
+  #side .panel:nth-child(4), #side .keys, #side .panel:nth-child(5) { display: none; }
+  #touchpad { display: flex; justify-content: space-between; align-items: flex-end; position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 10px calc(10px + env(safe-area-inset-bottom)); z-index: 50; pointer-events: none; }
+  #touchpad .dpad { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); }
+  #touchpad .abtns .big { width: 68px; height: 68px; }
+  /* menu (engranaje) con los ajustes */
+  #menubtn { display: block; position: absolute; top: 6px; right: 6px; z-index: 7; width: 34px; height: 34px; border-radius: 8px; border: 2px solid var(--line); background: rgba(27, 32, 64, .8); color: #fff; font-size: 18px; line-height: 1; padding: 0; }
+  #menusheet { position: absolute; top: 46px; right: 6px; z-index: 9; flex-direction: column; gap: 6px; background: var(--paper); border: 3px solid var(--line); border-radius: 8px; padding: 8px; min-width: 160px; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+  #menusheet:not([hidden]) { display: flex; }
+  #menusheet button { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 6px; padding: 8px 10px; font-weight: 700; font-size: 15px; color: var(--ink); }
+  #menusheet button:active { background: var(--amber); }
+}
