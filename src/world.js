@@ -333,6 +333,29 @@
   const px = (e) => (e.mv ? (e.mv.fx + (e.x - e.mv.fx) * Math.min(1, e.mv.t)) * TS : e.x * TS);
   const py = (e) => (e.mv ? (e.mv.fy + (e.y - e.mv.fy) * Math.min(1, e.mv.t)) * TS : e.y * TS);
 
+  // ---------- Tocar para moverse: busqueda de camino por casillas ----------
+  let tap = null;      // { path: [dir...], goals: Set, face: {x,y}, marker: {x,y}, retries }
+  let tapFail = null;  // { x, y, t } aro rojo breve si no hay camino
+  const walkable = (x, y) => !solid(x, y) && !occupied(x, y, P);
+  function bfs(goals) {
+    const m = curMap(), key = (x, y) => y * m.w + x;
+    if (goals.has(key(P.x, P.y))) return [];
+    const prev = new Map([[key(P.x, P.y), null]]), q = [[P.x, P.y]];
+    while (q.length) {
+      const [x, y] = q.shift();
+      for (const d of ['up', 'down', 'left', 'right']) {
+        const nx = x + DIRS[d][0], ny = y + DIRS[d][1];
+        if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h) continue;
+        const k = key(nx, ny);
+        if (prev.has(k) || !walkable(nx, ny)) continue;
+        prev.set(k, { x, y, d });
+        if (goals.has(k)) { const path = []; let cur = k; while (prev.get(cur)) { const p = prev.get(cur); path.push(p.d); cur = key(p.x, p.y); } return path.reverse(); }
+        q.push([nx, ny]);
+      }
+    }
+    return null;
+  }
+
   // ---------- API ----------
   const World = (EA.World = {
     TS, VW, VH, DIRS, MAPS, BAG_POS, FLOWERS_SPOT,
@@ -341,6 +364,33 @@
     // zona de musica segun donde esta el jugador
     zone() { if (tileAt(MAPS.world, P.x, P.y) === 'G') return 'grass'; if (P.y <= 10) return 'forest'; if (P.y >= 24) return 'south'; return 'village'; },
     isBusy: () => !!fade,
+    cancelTap() { tap = null; },
+    // cx, cy: pixeles del lienzo (0..640, 0..480). Camina hasta alli; si hay algo con lo que interactuar, lo hace al llegar.
+    tapAt(cx, cy) {
+      if (fade) return;
+      const m = curMap(), key = (x, y) => y * m.w + x;
+      let tx = Math.floor((cx + cam.x) / TS), ty = Math.floor((cy + cam.y) / TS);
+      if (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) return;
+      // tolerancia: si se toca cerca de una persona o de Pikachu, se elige a esa
+      const ents = npcsHere().map((n) => ({ x: n.x, y: n.y, e: n }));
+      if (petVisible()) ents.push({ x: pet.x, y: pet.y, e: pet });
+      let best = null, bd = 28;
+      for (const o of ents) { const d = Math.hypot(px(o.e) + 16 - cam.x - cx, py(o.e) + 6 - cam.y - cy); if (d < bd) { bd = d; best = o; } }
+      if (best) { tx = best.x; ty = best.y; }
+      const goals = new Set();
+      if (!best && walkable(tx, ty)) goals.add(key(tx, ty));
+      else {
+        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+          if (walkable(tx + dx, ty + dy)) goals.add(key(tx + dx, ty + dy));
+          // al otro lado de un mostrador (caja)
+          if (best && tileAt(m, tx + dx, ty + dy) === 'C' && walkable(tx + 2 * dx, ty + 2 * dy)) goals.add(key(tx + 2 * dx, ty + 2 * dy));
+        }
+      }
+      const path = goals.size ? bfs(goals) : null;
+      if (!path) { tap = null; tapFail = { x: tx, y: ty, t: 0 }; return; }
+      tapFail = null;
+      tap = { path, goals, face: { x: tx, y: ty }, marker: { x: tx, y: ty }, retries: 0 };
+    },
     invalidate() { for (const k of Object.keys(cache)) delete cache[k]; },
 
     init(S) {
@@ -352,7 +402,7 @@
     syncToState() {
       const S = EA.S; S.map = mapId; S.px = P.x; S.py = P.y; S.pdir = P.dir; S.petX = pet.x; S.petY = pet.y;
     },
-    placePlayer(map, x, y, dir) { mapId = map; P.x = x; P.y = y; P.dir = dir; P.mv = null; pet.trail = []; World.syncPet(); },
+    placePlayer(map, x, y, dir) { tap = null; mapId = map; P.x = x; P.y = y; P.dir = dir; P.mv = null; pet.trail = []; World.syncPet(); },
     // Coloca a Pikachu segun el estado narrativo (la posicion narrativa prevalece sobre la animacion ambiental)
     syncPet() {
       const st = EA.S.pet;
@@ -395,10 +445,30 @@
         if (ch === 'X') { World.transition('world', 32, 20, 'down'); return; }
         if (ch === 'G' && EA.Quest && EA.Quest.wildStep) EA.Quest.wildStep();
       }
-      if (!P.mv && canMove && keys.length) {
-        const k = keys[keys.length - 1];
+      if (!canMove) tap = null;
+      if (tapFail) { tapFail.t += dt; if (tapFail.t > 0.45) tapFail = null; }
+      const stepP = (k) => {
         const from = { x: P.x, y: P.y };
-        if (startMove(P, k) && EA.S.pet === 'following') { pet.trail.push(from); if (pet.trail.length > 4) pet.trail.shift(); }
+        const ok = startMove(P, k);
+        if (ok && EA.S.pet === 'following') { pet.trail.push(from); if (pet.trail.length > 4) pet.trail.shift(); }
+        return ok;
+      };
+      if (!P.mv && canMove && keys.length) {
+        tap = null; stepP(keys[keys.length - 1]);
+      } else if (!P.mv && canMove && tap) {
+        if (tap.path.length) {
+          if (!stepP(tap.path[0])) {
+            // algo se interpuso (p. ej. alguien paseando): se vuelve a calcular unas veces
+            const np = ++tap.retries <= 6 ? bfs(tap.goals) : null;
+            if (np) tap.path = np; else tap = null;
+          } else tap.path.shift();
+        } else {
+          const f = tap.face; tap = null;
+          const dx = f.x - P.x, dy = f.y - P.y;
+          if ((dx || dy) && (dx === 0 || dy === 0)) P.dir = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right';
+          const tg = World.target();
+          if (tg && tg.x === f.x && tg.y === f.y && EA.Quest) EA.Quest.interact(tg);
+        }
       } else if (!P.mv) P.frame = 0;
       // Pikachu
       if (petVisible()) {
@@ -556,6 +626,13 @@
         ctx.beginPath(); ctx.arc(ex, ey, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(ex - 3, ey + 7); ctx.lineTo(ex, ey + 12); ctx.lineTo(ex + 3, ey + 7); ctx.fillStyle = '#fff'; ctx.fill();
         ctx.fillStyle = '#2a3560'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', ex, ey + 4.5); ctx.textAlign = 'start';
+      }
+      // marcador del toque (anillo que late) o aro rojo si no hay camino
+      const mk = tap ? tap.marker : tapFail;
+      if (mk) {
+        const mx = mk.x * TS + TS / 2 - cam.x, my = mk.y * TS + TS / 2 - cam.y, r = 9 + Math.sin(t * 8) * 2;
+        ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = tap ? 'rgba(255,255,255,.9)' : 'rgba(230,70,70,.9)';
+        ctx.beginPath(); ctx.ellipse(mx, my + 6, r, r * 0.55, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       }
       // humo de las chimeneas y sombras de nubes (solo exterior)
       if (!m.indoor) {

@@ -28,6 +28,15 @@
       if (!EA.World.isBusy()) EA.Quest.interact(EA.World.target());
     }
   });
+  // tocar el mapa: caminar hasta ahi o interactuar; tocar la caja de dialogo: avanzar
+  canvas.addEventListener('pointerdown', (ev) => {
+    if (!started || blocked()) return;
+    const r = canvas.getBoundingClientRect();
+    EA.World.tapAt(((ev.clientX - r.left) / r.width) * canvas.width, ((ev.clientY - r.top) / r.height) * canvas.height);
+  });
+  $('dialogue').addEventListener('click', (ev) => {
+    if (EA.Dialogue.active && !ev.target.closest('button')) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }));
+  });
   window.addEventListener('keyup', (e) => { if (MOVE[e.key]) EA.World.keyUp(MOVE[e.key]); });
   window.addEventListener('blur', () => EA.World.clearKeys());
 
@@ -61,6 +70,7 @@
     EA.UI.refresh();
     $('overlay').hidden = true; EA.UI.overlayOpen = false;
     started = true;
+    if (EA.touch && !localStorage.getItem('ea_tip')) { try { localStorage.setItem('ea_tip', '1'); } catch (e) { /* noop */ } setTimeout(() => EA.UI.toast('Tik op de kaart om te lopen'), 900); }
   }
 
   EA.showTitle = function () {

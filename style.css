@@ -208,3 +208,9 @@ body.touch #touchpad { display: flex; justify-content: space-between; align-item
 
 /* telefono: mientras hablas, la franja de estado cede su sitio a la conversacion */
 @media (max-width: 700px), (pointer: coarse) and (max-width: 900px) { body.talking #side { display: none; } }
+
+/* modo tocar-para-moverse: sin cruceta, el espacio es para el mapa y la conversacion */
+body.nopad #touchpad { display: none !important; }
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) { body.nopad #app { padding-bottom: calc(8px + env(safe-area-inset-bottom)); } }
+body.nopad #dialogue:has(.idle)::after { content: "Tik op iemand om te praten."; }
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) { body.nopad:not(.talking) #side .panel:nth-child(4) { display: block; grid-column: 1 / -1; } }

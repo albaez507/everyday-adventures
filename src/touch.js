@@ -9,7 +9,13 @@
     try { if (touch && navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* noop */ }
   };
 
+  EA.touch = touch;
   if (touch) document.body.classList.add('touch');
+  // modo de control: tocar el mapa (por defecto) o botones en pantalla
+  const PADKEY = 'ea_pad';
+  const padOn = () => { try { return localStorage.getItem(PADKEY) === '1'; } catch (e) { return false; } };
+  const applyPad = () => document.body.classList.toggle('nopad', !padOn());
+  applyPad();
 
   const pad = document.createElement('div');
   pad.id = 'touchpad';
@@ -43,6 +49,7 @@
     ['Voortgang · Progress', () => EA.UI.toggleLearn()],
     ['Muziek aan/uit · Music', () => EA.Audio.toggle()],
     ['Missie in het Engels', () => document.getElementById('qtoggle').click()],
+    ['Knoppen aan/uit · Buttons', () => { try { localStorage.setItem(PADKEY, padOn() ? '0' : '1'); } catch (e) { /* noop */ } applyPad(); }],
     ['Hoofdmenu · Menu', () => EA.showTitle()],
   ];
   ITEMS.forEach(([label, fn]) => {
