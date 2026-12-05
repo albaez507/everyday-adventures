@@ -330,12 +330,6 @@
        "kind": "curious"
       },
       {
-       "nl": "Hoe laat is het nu?",
-       "en": "What time is it now?",
-       "next": "time",
-       "kind": "curious"
-      },
-      {
        "nl": "Nu even niet.",
        "en": "Not right now.",
        "next": "later",
@@ -359,6 +353,12 @@
        "nl": "Is het hoge gras gevaarlijk?",
        "en": "Is the tall grass dangerous?",
        "next": "grass",
+       "kind": "curious"
+      },
+      {
+       "nl": "Hoe laat is het nu?",
+       "en": "What time is it now?",
+       "next": "time",
        "kind": "curious"
       }
      ]
@@ -438,12 +438,6 @@
        "kind": "natural"
       },
       {
-       "nl": "Hebt u ook een taart?",
-       "en": "Do you also have a cake?",
-       "next": "joke",
-       "kind": "playful"
-      },
-      {
        "nl": "Wat kost een krentenbol?",
        "en": "How much is a currant bun?",
        "next": "price",
@@ -508,6 +502,12 @@
        "en": "One currant bun, please.",
        "next": "wrong_one",
        "kind": "natural"
+      },
+      {
+       "nl": "Hebt u ook een taart?",
+       "en": "Do you also have a cake?",
+       "next": "joke",
+       "kind": "playful"
       }
      ]
     },

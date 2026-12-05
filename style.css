@@ -227,7 +227,7 @@ body.nopad #dialogue:has(.idle)::after { content: "Tik op iemand om te praten.";
 
 /* telefono: las opciones siempre visibles al fondo; solo el texto hace scroll si hace falta */
 @media (max-width: 700px), (pointer: coarse) and (max-width: 900px) {
-  #dialogue { height: clamp(176px, 33dvh, 232px); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+  #dialogue { height: var(--dlg-h, 190px); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
   #dialogue .dlg-text { overflow-y: auto; min-height: 0; font-size: 14px; line-height: 1.3; margin: 4px 0; }
   #dialogue .dlg-cont { display: none; }
   #dialogue .choice { font-size: 13px; padding: 3px 8px; }

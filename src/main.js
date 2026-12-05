@@ -49,6 +49,34 @@
     el.hidden = false;
   }
 
+  // Telefono: el cuadro de conversacion tiene SIEMPRE el mismo alto, el justo para la conversacion mas larga del juego
+  // (texto + todas las opciones, en el ancho actual). Asi nada se corta ni cambia de tamano entre conversaciones.
+  const PHONE = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-width: 900px)');
+  function fitDialogue() {
+    const box = $('dialogue'), root = document.documentElement;
+    if (!PHONE.matches) { root.style.removeProperty('--dlg-h'); return; }
+    const probe = box.cloneNode(false);
+    probe.removeAttribute('id'); probe.className = 'probe';
+    probe.style.cssText = 'position:absolute;left:0;right:0;visibility:hidden;height:auto;overflow:visible;margin:0;grid-template-rows:auto auto auto;';
+    box.parentNode.appendChild(probe);
+    // mismo CSS que #dialogue: se aplica por selector de id, asi que se copia el id temporalmente a un contenedor
+    const real = box.id; box.id = ''; probe.id = real;
+    let max = 0;
+    const measure = (speaker, text, choices) => {
+      probe.innerHTML = `<div class="dlg-head"><span class="speaker">${speaker}</span><span class="dlg-tools"><button>T · EN</button><button>V · Words</button><button>✕</button></span></div>` +
+        `<div class="dlg-text" style="overflow:visible">${text}</div><div class="dlg-choices" style="visibility:visible">${choices.map((c, i) => `<button class="choice"><i>${i + 1}</i><span>${c}</span></button>`).join('')}</div>`;
+      max = Math.max(max, probe.getBoundingClientRect().height);
+    };
+    for (const s of Object.values(EA.scenes)) for (const n of s.nodes) measure(n.speaker || 'Mama', n.nl, (n.choices || []).map((c) => c.nl));
+    for (const a of EA.ambient) measure('Winkelmedewerker', a.nl, []);
+    probe.remove(); box.id = real;
+    root.style.setProperty('--dlg-h', Math.ceil(max) + 2 + 'px');
+  }
+  let fitT = 0;
+  const refit = () => { clearTimeout(fitT); fitT = setTimeout(fitDialogue, 60); };
+  window.addEventListener('resize', refit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDialogue);
+
   function loop(ts) {
     const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts; time += dt;
     if (started) {
@@ -87,5 +115,6 @@
 
   EA.UI.init();
   EA.showTitle();
+  fitDialogue();
   requestAnimationFrame(loop);
 })();
