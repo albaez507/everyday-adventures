@@ -224,3 +224,16 @@ body.nopad #dialogue:has(.idle)::after { content: "Tik op iemand om te praten.";
   .dlg-tools button[data-act=x] { font-size: 16px; line-height: 1; padding: 1px 10px; }
 }
 @media (max-width: 700px), (pointer: coarse) and (max-width: 900px) { .pk-btns .kc { display: none; } }
+
+/* telefono: las opciones siempre visibles al fondo; solo el texto hace scroll si hace falta */
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) {
+  #dialogue { height: clamp(176px, 33dvh, 232px); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+  #dialogue .dlg-text { overflow-y: auto; min-height: 0; font-size: 14px; line-height: 1.3; margin: 4px 0; }
+  #dialogue .dlg-cont { display: none; }
+  #dialogue .choice { font-size: 13px; padding: 3px 8px; }
+  #dialogue .dlg-choices { gap: 3px; }
+  #side .panel { padding: 4px 8px; }
+  #portrait { width: 40px; height: 40px; }
+  .pname { font-size: 14px; } .pstate { font-size: 11px; margin-bottom: 0; }
+  .stats b { font-size: 14px; } .qnl { font-size: 13px; }
+}
