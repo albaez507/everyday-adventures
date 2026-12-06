@@ -242,3 +242,9 @@ body.nopad #dialogue:has(.idle)::after { content: "Tik op iemand om te praten.";
 #dialogue.en .dlg-text, #dialogue.en .choice span { color: #1d4f91; font-style: italic; }
 #dialogue.en .speaker::after { content: " · EN"; color: var(--amber); font-size: .8em; }
 .dlg-tools button.on { background: var(--amber); }
+
+/* el menu flota sobre toda la pantalla (dentro del mapa no cabian las seis opciones) */
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) {
+  #menusheet { position: fixed; top: 54px; right: 12px; z-index: 40; min-width: 200px; gap: 5px; padding: 8px; }
+  #menusheet button { padding: 7px 10px; font-size: 14px; }
+}

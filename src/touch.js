@@ -46,6 +46,7 @@
   const btn = document.createElement('button'); btn.id = 'menubtn'; btn.textContent = '☰'; btn.setAttribute('aria-label', 'Menu');
   const sheet = document.createElement('div'); sheet.id = 'menusheet'; sheet.hidden = true;
   const ITEMS = [
+    ['Pauze · Pause', () => EA.pause()],
     ['Voortgang · Progress', () => EA.UI.toggleLearn()],
     ['Muziek aan/uit · Music', () => EA.Audio.toggle()],
     ['Missie in het Engels', () => document.getElementById('qtoggle').click()],

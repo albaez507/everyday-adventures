@@ -35,6 +35,7 @@
   const olds = [];
   const Audio_ = (EA.Audio = {
     get muted() { return muted; },
+    paused: false, // el juego en pausa baja la musica a 0 (sin cambiar el ajuste de silencio)
     unlock() { unlocked = true; },
     toggle() {
       muted = !muted;
@@ -49,7 +50,7 @@
     },
     debug() { return cur ? { track: cur.name, level: +cur.level.toFixed(2), playing: els(cur).map((a) => !a.paused), vol: els(cur).map((a) => +a.volume.toFixed(2)), olds: olds.length, muted } : { track: null, unlocked, muted }; },
     tick(dt) {
-      const target = muted ? 0 : 1;
+      const target = muted || Audio_.paused ? 0 : 1;
       if (cur) { cur.level += Math.sign(target - cur.level) * Math.min(Math.abs(target - cur.level), dt / 0.8); for (const a of els(cur)) a.volume = Math.max(0, Math.min(1, cur.vol * cur.level)); }
       for (let i = olds.length - 1; i >= 0; i--) {
         const o = olds[i]; o.level = Math.max(0, o.level - dt / 0.6);

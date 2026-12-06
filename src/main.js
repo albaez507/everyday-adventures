@@ -15,6 +15,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
     if ((k === 'm' || k === 'M') && !e.repeat) { EA.Audio.toggle(); return; }
+    if ((k === 'p' || k === 'P') && !e.repeat) { EA.pause(); return; }
     if (EA.UI.overlayOpen) { if (EA.UI.overlayKey && EA.UI.overlayKey(e)) e.preventDefault(); return; }
     if (!started) return;
     if (EA.Battle.active) { if (EA.Battle.key(e)) e.preventDefault(); return; }
@@ -78,8 +79,21 @@
   window.addEventListener('resize', refit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDialogue);
 
+  // Pausa: congela el mundo y la animacion, baja la musica y muestra una tarjeta con "Verder"
+  EA.paused = false;
+  EA.pause = function () {
+    if (EA.paused || !started || EA.Battle.active || EA.UI.overlayOpen) return;
+    EA.paused = true; EA.World.clearKeys(); EA.World.cancelTap(); EA.Audio.paused = true;
+    EA.UI.card({
+      kicker: 'Pauze', title: 'Gepauzeerd',
+      body: 'Het spel staat stil. Neem je tijd.<br><small>Game paused. Take your time.</small>',
+      button: 'Verder ▸',
+      onClick: () => { EA.paused = false; EA.Audio.paused = false; },
+    });
+  };
+
   function loop(ts) {
-    const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts; time += dt;
+    const dt = EA.paused ? 0 : Math.min(0.05, (ts - last) / 1000 || 0); last = ts; time += dt;
     if (started) {
       EA.World.update(dt, !blocked());
       EA.World.render(ctx, time);
