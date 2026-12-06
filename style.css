@@ -48,7 +48,7 @@ button { font: inherit; cursor: pointer; }
 #help ul, #help ol { margin: 4px 0 6px; padding-left: 20px; }
 
 /* Selector */
-#picker, #overlay { position: absolute; inset: 0; background: rgba(15, 18, 38, .72); display: grid; place-items: center; z-index: 8; }
+#picker, #overlay { position: absolute; inset: 0; background: rgba(15, 18, 38, .72); display: grid; place-items: center; z-index: 12; }
 .pk-box, .card { background: var(--paper); border: 4px solid var(--line); border-radius: 8px; padding: 14px 18px; width: min(92%, 560px); box-shadow: 0 0 0 2px #b79a4d inset; }
 .pk-head { display: flex; justify-content: space-between; align-items: center; }
 .pk-head h2 { margin: 0 0 6px; font-size: 22px; }
@@ -256,3 +256,18 @@ body.nopad #dialogue:has(.idle)::after { content: "Tik op iemand om te praten.";
   #side .portrait { gap: 10px; } #side .panel { padding-top: 3px; padding-bottom: 3px; }
   .stats { gap: 0; } .stats span { font-size: 10px; letter-spacing: .04em; }
 }
+
+/* telefono: el combate ocupa toda la pantalla: escena 4:3 arriba y el panel de mando debajo, con botones grandes */
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) {
+  #battle { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; background: #0b0d1a; }
+  #battle canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; flex: none; }
+  #btpanel { position: relative; flex: 1; height: auto; min-height: 0; flex-direction: column; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-top-width: 3px; }
+  #btpanel .bt-text { font-size: 17px; }
+  #btpanel .bt-left { flex: 0 0 auto; }
+  #btpanel .bt-opts { flex: 1; min-height: 0; grid-auto-rows: minmax(52px, 1fr); }
+  #btpanel .bt-opts button { font-size: 17px; }
+  #btpanel .bt-keys { display: flex; align-items: center; gap: 4px; }
+  #btpanel .bt-pause { margin-left: auto; padding: 3px 12px; font-size: 13px; }
+  #overlay { position: fixed; z-index: 50; }
+}
+.bt-pause { background: #f7efd2; border: 2px solid #1b2038; border-radius: 6px; color: #2b3350; font-weight: 700; cursor: pointer; }

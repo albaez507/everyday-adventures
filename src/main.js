@@ -82,7 +82,7 @@
   // Pausa: congela el mundo y la animacion, baja la musica y muestra una tarjeta con "Verder"
   EA.paused = false;
   EA.pause = function () {
-    if (EA.paused || !started || EA.Battle.active || EA.UI.overlayOpen) return;
+    if (EA.paused || !started || EA.UI.overlayOpen || (EA.Battle.active && !EA.Battle.canPause)) return;
     EA.paused = true; EA.World.clearKeys(); EA.World.cancelTap(); EA.Audio.paused = true;
     EA.UI.card({
       kicker: 'Pauze', title: 'Gepauzeerd',

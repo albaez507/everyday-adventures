@@ -52,6 +52,7 @@
   const Battle = (EA.Battle = {
     get active() { return !!B; },
     get wild() { return !!B && B.wild; },
+    get canPause() { return !!B && B.phase !== 'msg'; }, // sin mensajes ni golpes pendientes
     pickWild() { return pickWild(); },
     ENEMIES,
     // opts: { enemy, kind: 'trainer'|'wild', scene, trainer, intro: [...], win: {nl,en}, lose: {nl,en} }
@@ -260,7 +261,7 @@
   const P0 = { x: 156, y: 262 }, E0 = { x: 486, y: 156 }; // centros aproximados de los cuerpos
   function loop(ts) {
     if (!B) return;
-    const dt = Math.min(0.05, (ts - (B.last || ts)) / 1000); B.last = ts;
+    const dt = EA.paused ? 0 : Math.min(0.05, (ts - (B.last || ts)) / 1000); B.last = ts;
     for (const w of [B.pk, B.en]) { const d = w.hp - w.shown; w.shown += Math.sign(d) * Math.min(Math.abs(d), dt * 40); }
     B.shake.pk = Math.max(0, B.shake.pk - dt); B.shake.en = Math.max(0, B.shake.en - dt);
     B.intro = Math.min(1, B.intro + dt / 0.9);
@@ -379,7 +380,8 @@
       opts = apples() > 0 ? `<button class="sel" data-i="0">${apples()} × appel<small>+15 HP</small>${g ? '<em>apple</em>' : ''}</button>` : '<button class="sel" data-i="0">Je tas is leeg<small>Esc</small></button>';
     }
     const prompt = B.phase === 'menu' ? 'Wat gaat Pikachu doen?' : B.phase === 'moves' ? 'Kies een aanval.' : 'Kies iets uit je tas.';
-    el.innerHTML = `<div class="bt-left"><div class="bt-text">${prompt}</div>${coach}<div class="bt-keys">T · EN &nbsp; Esc · terug</div></div><div class="bt-opts ${B.phase}">${opts}</div>`;
+    el.innerHTML = `<div class="bt-left"><div class="bt-text">${prompt}</div>${coach}<div class="bt-keys">T · EN &nbsp; Esc · terug &nbsp; <button class="mini bt-pause" data-act="pause">Pauze</button></div></div><div class="bt-opts ${B.phase}">${opts}</div>`;
+    const pb = el.querySelector('[data-act=pause]'); if (pb) pb.addEventListener('click', () => EA.pause());
     el.querySelectorAll('button[data-i]').forEach((b) => b.addEventListener('click', () => { B.sel = +b.dataset.i; choose(); }));
   }
 })();
