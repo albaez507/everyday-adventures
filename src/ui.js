@@ -44,7 +44,7 @@
     const art = EA.Assets && EA.Assets.get('pikachu');
     c.save(); c.scale(4, 4);
     if (art && !away) {
-      c.restore(); c.save(); c.drawImage(art, 0, 0, 64, 64, 0, Math.floor(t * 2) % 2 ? 1 : 0, 64, 64);
+      c.restore(); c.save(); c.drawImage(art, 10, 21, 43, 43, 0, Math.floor(t * 2) % 2 ? 1 : 0, 64, 64); // recorte ajustado: el sprite llena el recuadro
     } else if (away) {
       c.globalAlpha = 0.25; EA.drawPikachu(c, 0, 0, 'down', 0, '');
       c.globalAlpha = 1; c.fillStyle = '#fff'; c.font = 'bold 9px monospace'; c.fillText('?', 6, 11);

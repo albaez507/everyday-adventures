@@ -248,3 +248,11 @@ body.nopad #dialogue:has(.idle)::after { content: "Tik op iemand om te praten.";
   #menusheet { position: fixed; top: 54px; right: 12px; z-index: 40; min-width: 200px; gap: 5px; padding: 8px; }
   #menusheet button { padding: 7px 10px; font-size: 14px; }
 }
+
+/* telefono: Pikachu mas grande y ancho; dinero y hora mas estrechos */
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) {
+  #side { grid-template-columns: 1.8fr 1fr; }
+  #portrait { width: 56px; height: 56px; }
+  #side .portrait { gap: 10px; } #side .panel { padding-top: 3px; padding-bottom: 3px; }
+  .stats { gap: 0; } .stats span { font-size: 10px; letter-spacing: .04em; }
+}
