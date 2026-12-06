@@ -29,13 +29,26 @@
       intro.play().catch(() => {});
     } else loop.play().catch(() => {});
     cur = track;
+    if (pausedFlag) for (const x of els(track)) { x.pause(); stopped.push(x); } // si empieza durante la pausa, queda detenida
   }
   const els = (tr) => [tr.intro, tr.loop].filter(Boolean);
 
   const olds = [];
+  let pausedFlag = false, stopped = [];
   const Audio_ = (EA.Audio = {
     get muted() { return muted; },
-    paused: false, // el juego en pausa baja la musica a 0 (sin cambiar el ajuste de silencio)
+    // Pausa del juego: las pistas se detienen de verdad (conservan su posicion) y se reanudan al volver. No cambia el ajuste de silencio.
+    get paused() { return pausedFlag; },
+    set paused(v) {
+      v = !!v; if (v === pausedFlag) return; pausedFlag = v;
+      if (v) {
+        stopped = [];
+        for (const tr of [cur, ...olds]) if (tr) for (const a of els(tr)) if (!a.paused) { a.pause(); stopped.push(a); }
+      } else {
+        for (const a of stopped) a.play().catch(() => {});
+        stopped = [];
+      }
+    },
     unlock() { unlocked = true; },
     toggle() {
       muted = !muted;
@@ -50,7 +63,7 @@
     },
     debug() { return cur ? { track: cur.name, level: +cur.level.toFixed(2), playing: els(cur).map((a) => !a.paused), vol: els(cur).map((a) => +a.volume.toFixed(2)), olds: olds.length, muted } : { track: null, unlocked, muted }; },
     tick(dt) {
-      const target = muted || Audio_.paused ? 0 : 1;
+      const target = muted || pausedFlag ? 0 : 1;
       if (cur) { cur.level += Math.sign(target - cur.level) * Math.min(Math.abs(target - cur.level), dt / 0.8); for (const a of els(cur)) a.volume = Math.max(0, Math.min(1, cur.vol * cur.level)); }
       for (let i = olds.length - 1; i >= 0; i--) {
         const o = olds[i]; o.level = Math.max(0, o.level - dt / 0.6);
